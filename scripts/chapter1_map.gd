@@ -284,18 +284,42 @@ func _add_platform(world_position: Vector2, platform_size: Vector2, platform_col
 	platform.add_child(collision)
 
 	var visual := Polygon2D.new()
+	visual.name = "HandPaintedRockSurface"
 	var half := platform_size * 0.5
 	visual.polygon = PackedVector2Array([
-		Vector2(-half.x, -half.y + 8), Vector2(-half.x + 8, -half.y + 8),
-		Vector2(-half.x + 8, -half.y), Vector2(-half.x + 24, -half.y),
-		Vector2(-half.x + 24, -half.y + 4), Vector2(-half.x + 40, -half.y + 4),
-		Vector2(-half.x + 40, -half.y), Vector2(half.x - 24, -half.y),
-		Vector2(half.x - 24, -half.y + 8), Vector2(half.x - 8, -half.y + 8),
-		Vector2(half.x - 8, -half.y + 4), Vector2(half.x, -half.y + 4),
-		Vector2(half.x, half.y), Vector2(-half.x, half.y)
+		Vector2(-half.x, -half.y + 7), Vector2(-half.x + 13, -half.y + 1),
+		Vector2(-half.x + 35, -half.y - 2), Vector2(-half.x + 57, -half.y + 2),
+		Vector2(-half.x + 79, -half.y - 5), Vector2(-half.x + 104, -half.y - 1),
+		Vector2(-half.x + 128, -half.y + 3), Vector2(half.x - 30, -half.y),
+		Vector2(half.x - 12, -half.y + 5), Vector2(half.x, -half.y + 11),
+		Vector2(half.x - 4, half.y - 3), Vector2(half.x - 25, half.y),
+		Vector2(-half.x + 18, half.y - 2), Vector2(-half.x, half.y - 7)
 	])
 	visual.color = platform_color
 	platform.add_child(visual)
+
+	var highlight := Line2D.new()
+	highlight.name = "RockTopHighlight"
+	highlight.points = PackedVector2Array([
+		Vector2(-half.x + 12, -half.y + 3), Vector2(-half.x + 42, -half.y + 1),
+		Vector2(-half.x + 67, -half.y + 3), Vector2(-half.x + 96, -half.y - 2),
+		Vector2(half.x - 25, -half.y + 3)
+	])
+	highlight.default_color = Color("#9aa4a5", 0.62)
+	highlight.width = 2.5
+	highlight.antialiased = true
+	platform.add_child(highlight)
+
+	var shadow_face := Polygon2D.new()
+	shadow_face.name = "RockUnderside"
+	shadow_face.polygon = PackedVector2Array([
+		Vector2(-half.x + 8, 2), Vector2(-half.x + 34, 7),
+		Vector2(-half.x + 62, 5), Vector2(-half.x + 91, 9),
+		Vector2(half.x - 8, 4), Vector2(half.x - 13, half.y - 3),
+		Vector2(-half.x + 18, half.y - 2)
+	])
+	shadow_face.color = Color("#18232b", 0.58)
+	platform.add_child(shadow_face)
 	add_child(platform)
 
 
