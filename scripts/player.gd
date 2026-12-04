@@ -8,6 +8,11 @@ class_name NexusPlayer
 @export var climb_speed: float = 85.0
 @export_range(1, 5) var max_jumps: int = 2
 
+# Camera framing can be tuned per character without changing movement code.
+@export var camera_offset: Vector2 = Vector2(0, -80)
+@export var camera_zoom: Vector2 = Vector2.ONE
+@export var camera_smoothing_speed: float = 5.0
+
 @export var max_stamina: float = 200.0
 @export var stamina_drain: float = 50.0
 @export var stamina_regen_amount: float = 5.0
@@ -44,6 +49,11 @@ var dash_mouse_was_pressed := false
 @onready var dash_hitbox: Area2D = $DashHitbox
 
 func _ready() -> void:
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera:
+		camera.offset = camera_offset
+		camera.zoom = camera_zoom
+		camera.position_smoothing_speed = camera_smoothing_speed
 	stamina = max_stamina
 	_update_stamina_hud()
 
@@ -196,7 +206,7 @@ func _interact() -> void:
 func _update_prompt() -> void:
 	prompt.visible = not nearby_interactables.is_empty()
 	if prompt.visible:
-		prompt.text = "E  TƯƠNG TÁC"
+		prompt.text = "E  INTERACT"
 
 func _on_ladder_detector_area_entered(area: Area2D) -> void:
 	if area.is_in_group("ladders") and not nearby_ladders.has(area):
