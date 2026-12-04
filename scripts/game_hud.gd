@@ -115,7 +115,7 @@ func update_dash(remaining: float, cooldown: float) -> void:
 
 
 func update_area(area_name: String, difficulty: int) -> void:
-	area_label.text = "%s  |  %s" % [area_name, "★" .repeat(difficulty)]
+	area_label.text = "%s  |  %s" % [area_name, "★".repeat(difficulty)]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and message_panel.visible:
