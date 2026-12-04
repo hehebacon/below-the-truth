@@ -38,7 +38,42 @@ const TRANSLATIONS := {
 		"pause_hint": "Nhấn ESC để tiếp tục",
 		"chapter_1": "CHƯƠNG 1",
 		"chapter_1_name": "CUỘC HÀNH TRÌNH XUỐNG SÂU"
+	},
+	"es": {
+		"prologue_sense": "...¿Has oído eso?",
+		"hint_move": "A / D — Moverse",
+		"hint_jump": "ESPACIO — Saltar el borde",
+		"hint_double_jump": "Pulsa ESPACIO otra vez en el aire para dar un doble salto",
+		"hint_interact": "Hay algo brillante delante... Pulsa E para interactuar",
+		"dialogue_greeting": "¿Puedes oírme? Sigue mi luz. Te guiaré.",
+		"terminal_01": "TERMINAL 01\nLa energía principal está desconectada. Los registros indican que el sistema se bloqueó antes del incidente.",
+		"interact": "E  INTERACTUAR",
+		"stamina": "RESISTENCIA  %d / %d",
+		"pause_title": "EN PAUSA",
+		"resume": "CONTINUAR",
+		"language": "IDIOMA",
+		"pause_hint": "Pulsa ESC para continuar",
+		"chapter_1": "CAPÍTULO 1",
+		"chapter_1_name": "EL DESCENSO"
+	},
+	"fr": {
+		"prologue_sense": "...Tu as entendu ça ?",
+		"hint_move": "A / D — Se déplacer",
+		"hint_jump": "ESPACE — Sauter par-dessus le rebord",
+		"hint_double_jump": "Appuie encore sur ESPACE en plein air pour effectuer un double saut",
+		"hint_interact": "Quelque chose brille devant... Appuie sur E pour interagir",
+		"dialogue_greeting": "Tu m'entends ? Suis ma lumière. Je vais te guider.",
+		"terminal_01": "TERMINAL 01\nL'alimentation principale est coupée. Les journaux indiquent que le système s'est verrouillé avant l'incident.",
+		"interact": "E  INTERAGIR",
+		"stamina": "ENDURANCE  %d / %d",
+		"pause_title": "EN PAUSE",
+		"resume": "REPRENDRE",
+		"language": "LANGUE",
+		"pause_hint": "Appuie sur ÉCHAP pour reprendre",
+		"chapter_1": "CHAPITRE 1",
+		"chapter_1_name": "LA DESCENTE"
 	}
+}
 }
 
 var current_language := "en"
