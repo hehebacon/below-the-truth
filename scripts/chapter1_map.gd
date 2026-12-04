@@ -11,7 +11,23 @@ func _ready() -> void:
 	_build_rock_details()
 	_build_painted_cave_floor()
 	_build_object_platforms()
+	_build_world_boundaries()
 	_spawn_guiding_light()
+
+
+func _build_world_boundaries() -> void:
+	# Invisible side walls keep the player inside the designed cave route.
+	for boundary_x in [-520.0, 1720.0]:
+		var wall := StaticBody2D.new()
+		wall.name = "WorldBoundary"
+		wall.position = Vector2(boundary_x, 250)
+		wall.collision_layer = 1
+		var collision := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(40, 1200)
+		collision.shape = shape
+		wall.add_child(collision)
+		add_child(wall)
 
 
 func _spawn_guiding_light() -> void:
