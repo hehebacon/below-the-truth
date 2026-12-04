@@ -12,7 +12,17 @@ func _ready() -> void:
 	_build_painted_cave_floor()
 	_build_object_platforms()
 	_build_world_boundaries()
+	_configure_camera_bounds()
 	_spawn_guiding_light()
+
+
+func _configure_camera_bounds() -> void:
+	var camera := get_node_or_null("Player/Camera2D") as Camera2D
+	if camera:
+		camera.limit_left = -520
+		camera.limit_right = 1720
+		camera.limit_top = -300
+		camera.limit_bottom = 720
 
 
 func _build_world_boundaries() -> void:
