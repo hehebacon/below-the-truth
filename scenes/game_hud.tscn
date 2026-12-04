@@ -20,12 +20,29 @@ offset_right = 600.0
 offset_bottom = 92.0
 text = "MỤC TIÊU: Tìm lối ra khỏi khu vực đổ nát"
 
+[node name="StaminaLabel" type="Label" parent="."]
+offset_left = 28.0
+offset_top = 108.0
+offset_right = 260.0
+offset_bottom = 132.0
+theme_override_font_sizes/font_size = 16
+text = "STAMINA  200 / 200"
+
+[node name="StaminaBar" type="ProgressBar" parent="."]
+offset_left = 28.0
+offset_top = 136.0
+offset_right = 268.0
+offset_bottom = 154.0
+max_value = 200.0
+value = 200.0
+show_percentage = false
+
 [node name="Controls" type="Label" parent="."]
 offset_left = 28.0
 offset_top = 660.0
 offset_right = 900.0
 offset_bottom = 695.0
-text = "A/D: Di chuyển    SPACE: Nhảy    W/S: Leo    E: Tương tác"
+text = "A/D: Di chuyển    SHIFT: Chạy    SPACE: Nhảy    W/S: Leo    E: Tương tác"
 
 [node name="MessagePanel" type="PanelContainer" parent="."]
 offset_left = 340.0
