@@ -60,6 +60,7 @@ collision_mask = 0
 script = ExtResource("3")
 groups = [&"interactables"]
 message = "TERMINAL 01\nMain power is offline. Records suggest the system locked itself before the incident."
+localization_key = "terminal_01"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Terminal"]
 shape = SubResource("terminal_shape")
