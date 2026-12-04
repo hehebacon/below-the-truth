@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/game_hud.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/interactable_terminal.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/chapter1_map.gd" id="4"]
+[ext_resource type="TileSet" path="res://resources/cave_tileset.tres" id="5"]
 
 [sub_resource type="RectangleShape2D" id="floor_shape"]
 size = Vector2(2200, 60)
@@ -81,5 +82,13 @@ shape = SubResource("terminal_shape")
 [node name="Visual" type="Polygon2D" parent="Ladder"]
 polygon = PackedVector2Array(-18, -70, -12, -70, -12, 70, -18, 70, 12, -70, 18, -70, 18, 70, 12, 70)
 color = Color(0.55, 0.58, 0.6, 1)
+
+[node name="EditableMap" type="Node2D" parent="."]
+
+[node name="EditableDecorations" type="TileMapLayer" parent="EditableMap"]
+z_index = -2
+tile_set = ExtResource("5")
+
+[node name="EditablePlatforms" type="Node2D" parent="."]
 
 [node name="GameHUD" parent="." instance=ExtResource("2")]
