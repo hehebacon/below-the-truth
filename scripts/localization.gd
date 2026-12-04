@@ -16,7 +16,9 @@ const TRANSLATIONS := {
 		"language": "LANGUAGE",
 		"english": "English",
 		"vietnamese": "Vietnamese",
-		"pause_hint": "Press ESC to resume"
+		"pause_hint": "Press ESC to resume",
+		"chapter_1": "CHAPTER 1",
+		"chapter_1_name": "THE DESCENT"
 	},
 	"vi": {
 		"prologue_sense": "...Bạn có nghe thấy gì không?",
@@ -33,7 +35,9 @@ const TRANSLATIONS := {
 		"language": "NGÔN NGỮ",
 		"english": "Tiếng Anh",
 		"vietnamese": "Tiếng Việt",
-		"pause_hint": "Nhấn ESC để tiếp tục"
+		"pause_hint": "Nhấn ESC để tiếp tục",
+		"chapter_1": "CHƯƠNG 1",
+		"chapter_1_name": "CUỘC HÀNH TRÌNH XUỐNG SÂU"
 	}
 }
 
