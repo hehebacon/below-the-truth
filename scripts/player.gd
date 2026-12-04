@@ -41,7 +41,6 @@ var stamina_was_empty := false
 var dash_direction := Vector2.RIGHT
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
-var dash_mouse_was_pressed := false
 
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
@@ -75,10 +74,8 @@ func _physics_process(delta: float) -> void:
 	_update_dash_timers(delta)
 	_update_dash_hitbox()
 
-	var dash_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-	if dash_pressed and not dash_mouse_was_pressed and dash_cooldown_timer <= 0.0 and not is_climbing and not is_crouching:
+	if Input.is_action_just_pressed("dash") and dash_cooldown_timer <= 0.0 and not is_climbing and not is_crouching:
 		_start_dash()
-	dash_mouse_was_pressed = dash_pressed
 
 	if dash_timer > 0.0:
 		velocity = dash_direction * dash_speed
