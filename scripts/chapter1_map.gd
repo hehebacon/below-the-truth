@@ -265,9 +265,67 @@ func _build_tilemap() -> void:
 
 
 func _build_object_platforms() -> void:
+	# Main route: staggered ledges teach the player to jump and use the double jump.
 	_add_platform(Vector2(680, 420), Vector2(160, 20), Color("#46545b"))
+	_add_platform(Vector2(900, 340), Vector2(176, 22), Color("#46545b"))
+	_add_platform(Vector2(1080, 260), Vector2(148, 22), Color("#46545b"))
+
+	# A lower bypass and a higher route reconnect deeper in the cave.
 	_add_platform(Vector2(1240, 455), Vector2(192, 20), Color("#46545b"))
+	_add_platform(Vector2(1320, 330), Vector2(176, 22), Color("#46545b"))
 	_add_platform(Vector2(1510, 390), Vector2(128, 20), Color("#46545b"))
+	_add_platform(Vector2(1620, 275), Vector2(168, 22), Color("#46545b"))
+
+	# Vertical connectors make the room playable in both camera directions.
+	_add_ladder(Vector2(1045, 365), 190)
+	_add_ladder(Vector2(1450, 365), 190)
+
+
+func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
+	var ladder := Area2D.new()
+	ladder.name = "CaveLadder"
+	ladder.position = world_position
+	ladder.collision_layer = 2
+	ladder.collision_mask = 0
+	ladder.add_to_group("ladders")
+
+	var collision := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(38, ladder_height)
+	collision.shape = rectangle
+	ladder.add_child(collision)
+
+	var rail_left := Polygon2D.new()
+	rail_left.name = "LeftRail"
+	rail_left.polygon = PackedVector2Array([
+		Vector2(-17, -ladder_height * 0.5), Vector2(-11, -ladder_height * 0.5),
+		Vector2(-11, ladder_height * 0.5), Vector2(-17, ladder_height * 0.5)
+	])
+	rail_left.color = Color("#77858a")
+	ladder.add_child(rail_left)
+
+	var rail_right := Polygon2D.new()
+	rail_right.name = "RightRail"
+	rail_right.polygon = PackedVector2Array([
+		Vector2(11, -ladder_height * 0.5), Vector2(17, -ladder_height * 0.5),
+		Vector2(17, ladder_height * 0.5), Vector2(11, ladder_height * 0.5)
+	])
+	rail_right.color = Color("#77858a")
+	ladder.add_child(rail_right)
+
+	var rung_count := int(ladder_height / 24.0)
+	for i in range(rung_count):
+		var rung_y := -ladder_height * 0.5 + 12.0 + float(i) * 24.0
+		var rung := Polygon2D.new()
+		rung.name = "Rung_%02d" % i
+		rung.polygon = PackedVector2Array([
+			Vector2(-11, rung_y - 2), Vector2(11, rung_y - 2),
+			Vector2(11, rung_y + 2), Vector2(-11, rung_y + 2)
+		])
+		rung.color = Color("#9aa5a5")
+		ladder.add_child(rung)
+
+	add_child(ladder)
 
 
 func _add_platform(world_position: Vector2, platform_size: Vector2, platform_color: Color) -> void:
