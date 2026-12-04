@@ -30,6 +30,9 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 
+[gui]
+theme/custom="res://themes/nexus_theme.tres"
+
 [input]
 dash={
 "deadzone": 0.2,
