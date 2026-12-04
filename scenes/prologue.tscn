@@ -1,55 +1,123 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/prologue.gd" id="2"]
 
+[sub_resource type="RectangleShape2D" id="left_path_shape"]
+size = Vector2(400, 48)
+
+[sub_resource type="RectangleShape2D" id="center_path_shape"]
+size = Vector2(200, 48)
+
+[sub_resource type="RectangleShape2D" id="right_path_shape"]
+size = Vector2(300, 48)
+
 [sub_resource type="RectangleShape2D" id="fall_shape"]
-size = Vector2(900, 120)
+size = Vector2(500, 100)
 
 [sub_resource type="RectangleShape2D" id="collapse_shape"]
-size = Vector2(150, 160)
+size = Vector2(140, 150)
 
-[sub_resource type="RectangleShape2D" id="path_shape"]
-size = Vector2(620, 48)
+[sub_resource type="RectangleShape2D" id="world_wall_shape"]
+size = Vector2(40, 1400)
 
 [node name="Prologue" type="Node2D"]
 script = ExtResource("2")
 
 [node name="Sky" type="ColorRect" parent="."]
-z_index = -20
+z_index = -30
 offset_left = -1000.0
 offset_top = -700.0
 offset_right = 1800.0
-offset_bottom = 900.0
-color = Color(0.31, 0.43, 0.49, 1)
+offset_bottom = 1000.0
+color = Color(0.38, 0.55, 0.58, 1)
 
-[node name="DistantMountain" type="Polygon2D" parent="."]
+[node name="FarForest" type="Polygon2D" parent="."]
+z_index = -20
+polygon = PackedVector2Array(-500, 510, -400, 220, -300, 360, -190, 155, -70, 350, 60, 130, 190, 350, 330, 170, 470, 360, 610, 145, 780, 370, 950, 190, 1120, 510, 1120, 900, -500, 900)
+color = Color(0.12, 0.25, 0.27, 1)
+
+[node name="NearForest" type="Polygon2D" parent="."]
+z_index = -15
+polygon = PackedVector2Array(-500, 550, -390, 330, -290, 470, -180, 280, -60, 470, 80, 300, 220, 480, 370, 300, 510, 480, 660, 280, 820, 480, 980, 320, 1120, 560, 1120, 950, -500, 950)
+color = Color(0.08, 0.19, 0.19, 1)
+
+[node name="TreeA" type="Polygon2D" parent="."]
 z_index = -10
-polygon = PackedVector2Array(-500, 430, -300, 210, -130, 330, 40, 150, 210, 320, 390, 185, 590, 340, 780, 180, 1050, 410, 1050, 700, -500, 700)
-color = Color(0.19, 0.29, 0.33, 1)
+polygon = PackedVector2Array(60, 480, 78, 320, 52, 320, 96, 210, 78, 210, 130, 105, 180, 210, 160, 210, 205, 325, 178, 325, 196, 480)
+color = Color("#1b3430")
 
-[node name="NearMountain" type="Polygon2D" parent="."]
-z_index = -5
-polygon = PackedVector2Array(-500, 500, -300, 370, -100, 430, 100, 300, 290, 420, 470, 320, 670, 440, 900, 330, 1100, 490, 1100, 720, -500, 720)
-color = Color(0.12, 0.21, 0.24, 1)
+[node name="TreeB" type="Polygon2D" parent="."]
+z_index = -9
+polygon = PackedVector2Array(650, 480, 665, 350, 640, 350, 690, 245, 672, 245, 725, 135, 775, 245, 755, 245, 800, 350, 775, 350, 792, 480)
+color = Color("#203b34")
 
-[node name="Trail" type="StaticBody2D" parent="."]
-position = Vector2(210, 500)
+[node name="TreeC" type="Polygon2D" parent="."]
+z_index = -11
+polygon = PackedVector2Array(300, 480, 315, 390, 292, 390, 330, 300, 315, 300, 360, 205, 405, 300, 390, 300, 425, 390, 405, 390, 418, 480)
+color = Color("#29443a")
+
+[node name="TrailLeft" type="StaticBody2D" parent="."]
+position = Vector2(100, 500)
 collision_layer = 1
 collision_mask = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Trail"]
-shape = SubResource("path_shape")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TrailLeft"]
+shape = SubResource("left_path_shape")
 
-[node name="Surface" type="Polygon2D" parent="Trail"]
-polygon = PackedVector2Array(-310, -24, 310, -24, 310, 0, 265, 8, 210, 3, 150, 10, 90, 2, 25, 8, -40, 2, -110, 9, -175, 1, -240, 7, -310, 0)
-color = Color(0.36, 0.39, 0.34, 1)
+[node name="Surface" type="Polygon2D" parent="TrailLeft"]
+polygon = PackedVector2Array(-200, -24, 200, -24, 200, 0, 150, 8, 95, 2, 40, 9, -20, 2, -85, 8, -145, 1, -200, 0)
+color = Color("#52604c")
+
+[node name="TrailCenter" type="StaticBody2D" parent="."]
+position = Vector2(400, 500)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TrailCenter"]
+shape = SubResource("center_path_shape")
+
+[node name="Surface" type="Polygon2D" parent="TrailCenter"]
+polygon = PackedVector2Array(-100, -24, 100, -24, 100, 0, 60, 7, 20, 2, -25, 8, -70, 2, -100, 0)
+color = Color("#52604c")
+
+[node name="TrailRight" type="StaticBody2D" parent="."]
+position = Vector2(650, 500)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TrailRight"]
+shape = SubResource("right_path_shape")
+
+[node name="Surface" type="Polygon2D" parent="TrailRight"]
+polygon = PackedVector2Array(-150, -24, 150, -24, 150, 0, 105, 8, 50, 2, 0, 9, -55, 2, -105, 8, -150, 0)
+color = Color("#52604c")
 
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector2(100, 440)
 
+[node name="Camera2D" parent="Player"]
+limit_left = -150
+limit_right = 820
+limit_top = -100
+limit_bottom = 900
+
+[node name="LeftWorldBoundary" type="StaticBody2D" parent="."]
+position = Vector2(-150, 400)
+collision_layer = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWorldBoundary"]
+shape = SubResource("world_wall_shape")
+
+[node name="RightWorldBoundary" type="StaticBody2D" parent="."]
+position = Vector2(820, 400)
+collision_layer = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWorldBoundary"]
+shape = SubResource("world_wall_shape")
+
 [node name="FallTrigger" type="Area2D" parent="."]
-position = Vector2(720, 760)
+position = Vector2(400, 880)
 collision_layer = 0
 collision_mask = 1
 
@@ -59,16 +127,26 @@ shape = SubResource("fall_shape")
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
 [node name="IntroText" type="Label" parent="CanvasLayer"]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 600.0
-offset_bottom = 70.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -30.0
+offset_right = 220.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.82, 1)
-theme_override_font_sizes/font_size = 16
-text = "Một con đường xa lạ nằm sâu trong vùng núi..."
+theme_override_font_sizes/font_size = 20
+text = "Something is wrong..."
+horizontal_alignment = 1
+vertical_alignment = 1
+modulate = Color(1, 1, 1, 0)
 
 [node name="CollapseTrigger" type="Area2D" parent="."]
-position = Vector2(440, 470)
+position = Vector2(400, 465)
 collision_layer = 0
 collision_mask = 1
 
