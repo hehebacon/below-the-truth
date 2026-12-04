@@ -72,7 +72,7 @@ func _build_menu() -> void:
 	column.add_child(hint_label)
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not (event is InputEventKey and event.echo):
+	if event.is_action_pressed("consuming") and not (event is InputEventKey and event.echo):
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 
