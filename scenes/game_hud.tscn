@@ -42,10 +42,15 @@ text = "OBJECTIVE: Find a way out of the ruins"
 visible = false
 
 [node name="StaminaBar" type="ProgressBar" parent="."]
-offset_left = 28.0
-offset_top = 112.0
-offset_right = 288.0
-offset_bottom = 140.0
+anchors_preset = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -58.0
+offset_right = 284.0
+offset_bottom = -30.0
 theme_override_styles/background = SubResource("StyleBoxFlat_background")
 theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 max_value = 200.0
