@@ -71,6 +71,30 @@ text = "STAMINA  200 / 200"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+ 
+[node name="DashCooldownLabel" type="Label" parent="."]
+anchors_preset = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -88.0
+offset_right = 260.0
+offset_bottom = -62.0
+theme_override_colors/font_color = Color(0.56, 0.9, 0.68, 1)
+theme_override_font_sizes/font_size = 15
+text = "DASH  READY"
+
+[node name="AreaLabel" type="Label" parent="."]
+offset_left = 26.0
+offset_top = 24.0
+offset_right = 430.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.78, 0.85, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "CAVE ENTRANCE  |  ★"
+
 [node name="Controls" type="Label" parent="."]
 offset_left = 28.0
 offset_top = 660.0
