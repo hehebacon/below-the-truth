@@ -28,7 +28,7 @@ func _on_collapse_trigger_body_entered(body: Node2D) -> void:
 	player.velocity = Vector2.ZERO
 
 	# The character senses something, stops, and listens before the ground gives way.
-	await _show_caption("...Did you hear that?", 1.35)
+	await _show_caption(NexusLocale.text("prologue_sense"), 1.35)
 	var camera := player.get_node_or_null("Camera2D") as Camera2D
 	if camera:
 		var original_offset := camera.offset
