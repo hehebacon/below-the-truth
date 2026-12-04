@@ -8,12 +8,12 @@ const MAP_OFFSET := Vector2(-512, 0)
 # Each room owns a fixed camera frame. Larger rooms use a smaller zoom value
 # so the whole room can be seen without the camera chasing the player.
 const CAMERA_CHUNKS: Array[Dictionary] = [
-	{"left": -520.0, "right": 500.0, "center_x": -10.0, "center_y": 400.0, "zoom": 0.62},
-	{"left": 500.0, "right": 1350.0, "center_x": 925.0, "center_y": 400.0, "zoom": 0.75},
-	{"left": 1350.0, "right": 2250.0, "center_x": 1800.0, "center_y": 390.0, "zoom": 0.71},
-	{"left": 2250.0, "right": 3100.0, "center_x": 2675.0, "center_y": 390.0, "zoom": 0.75},
-	{"left": 3100.0, "right": 3950.0, "center_x": 3525.0, "center_y": 390.0, "zoom": 0.75},
-	{"left": 3950.0, "right": 4700.0, "center_x": 4325.0, "center_y": 390.0, "zoom": 0.82}
+	{"left": -520.0, "right": 500.0, "center_x": -10.0, "center_y": 500.0, "zoom": 0.62},
+	{"left": 500.0, "right": 1350.0, "center_x": 925.0, "center_y": 500.0, "zoom": 0.75},
+	{"left": 1350.0, "right": 2250.0, "center_x": 1800.0, "center_y": 490.0, "zoom": 0.71},
+	{"left": 2250.0, "right": 3100.0, "center_x": 2675.0, "center_y": 490.0, "zoom": 0.75},
+	{"left": 3100.0, "right": 3950.0, "center_x": 3525.0, "center_y": 490.0, "zoom": 0.75},
+	{"left": 3950.0, "right": 4700.0, "center_x": 4325.0, "center_y": 490.0, "zoom": 0.82}
 ]
 
 func _ready() -> void:
@@ -23,6 +23,7 @@ func _ready() -> void:
 	_build_painted_cave_floor()
 	_build_object_platforms()
 	_build_deeper_cave_chunks()
+	_build_death_place()
 	_build_world_boundaries()
 	_configure_camera_bounds()
 	_spawn_guiding_light()
@@ -33,6 +34,9 @@ func _configure_camera_bounds() -> void:
 	if camera:
 		camera.position_smoothing_enabled = false
 		camera.limit_enabled = false
+		# The player scene's default offset looks above the character.
+		# Chunk framing controls the full camera center, so clear that offset.
+		camera.offset = Vector2.ZERO
 
 
 func _process(delta: float) -> void:
@@ -55,7 +59,7 @@ func _process(delta: float) -> void:
 		float(active_chunk["center_x"]) - player.global_position.x,
 		float(active_chunk["center_y"]) - player.global_position.y
 	)
-	var blend := 1.0 - exp(-delta * 4.0)
+	var blend := 1.0 - exp(-delta * 5.0)
 	camera.position = camera.position.lerp(target_offset, blend)
 
 	var target_zoom := Vector2.ONE * float(active_chunk["zoom"])
@@ -459,6 +463,88 @@ func _build_deeper_cave_chunks() -> void:
 		glint.width = 2.0
 		crystal.add_child(glint)
 		add_child(crystal)
+
+
+func _build_death_place() -> void:
+	# A silent, abandoned research disaster site. The storytelling is
+	# environmental: emergency lighting, damaged equipment and warning marks.
+	var area := Node2D.new()
+	area.name = "DeathPlace"
+	area.z_index = -4
+	add_child(area)
+
+	_add_polygon(area, "DeathPlaceShadow", PackedVector2Array([
+		Vector2(2240, 565), Vector2(2350, 520), Vector2(2470, 545),
+		Vector2(2600, 510), Vector2(2740, 540), Vector2(2880, 505),
+		Vector2(3100, 555), Vector2(3100, 720), Vector2(2240, 720)
+	]), Color("#171923", 0.92))
+	_add_polygon(area, "EmergencyRedGlow", PackedVector2Array([
+		Vector2(2290, 520), Vector2(2420, 485), Vector2(2550, 520),
+		Vector2(2700, 480), Vector2(2860, 520), Vector2(3010, 490),
+		Vector2(3100, 540), Vector2(3100, 590), Vector2(2290, 590)
+	]), Color(0.55, 0.12, 0.16, 0.16))
+
+	var title := Label.new()
+	title.name = "DeathPlaceTitle"
+	title.position = Vector2(2440, 170)
+	title.size = Vector2(520, 52)
+	title.text = "THE DEATH PLACE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("#c77d80"))
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	title.add_theme_constant_override("shadow_offset_x", 2)
+	title.add_theme_constant_override("shadow_offset_y", 2)
+	area.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.position = Vector2(2460, 218)
+	subtitle.size = Vector2(480, 28)
+	subtitle.text = "RESEARCH SECTOR 04  //  NO SIGNAL"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_color_override("font_color", Color("#8c777c"))
+	subtitle.add_theme_font_size_override("font_size", 13)
+	area.add_child(subtitle)
+
+	# Broken research pylons and a collapsed observation frame.
+	for i in range(5):
+		var x := 2310.0 + float(i) * 175.0
+		var height := 115.0 + float((i * 31) % 65)
+		_add_polygon(area, "RuinedPylon_%02d" % i, PackedVector2Array([
+			Vector2(x - 18, 570), Vector2(x - 13, 570 - height),
+			Vector2(x - 3, 555 - height), Vector2(x + 10, 570 - height * 0.72),
+			Vector2(x + 20, 570), Vector2(x + 7, 570)
+		]), Color("#34333d"))
+		_add_line(area, "PylonWarning_%02d" % i, PackedVector2Array([
+			Vector2(x - 10, 570 - height * 0.55), Vector2(x + 10, 570 - height * 0.55)
+		]), Color("#a34c55", 0.72), 3.0)
+
+	_add_polygon(area, "CollapsedConsole", PackedVector2Array([
+		Vector2(2710, 568), Vector2(2735, 525), Vector2(2800, 535),
+		Vector2(2830, 568), Vector2(2810, 585), Vector2(2725, 585)
+	]), Color("#42434a"))
+	_add_polygon(area, "ConsoleScreen", PackedVector2Array([
+		Vector2(2740, 535), Vector2(2795, 540), Vector2(2804, 560),
+		Vector2(2735, 556)
+	]), Color("#8b343d"))
+	_add_line(area, "BrokenCable", PackedVector2Array([
+		Vector2(2830, 570), Vector2(2855, 548), Vector2(2870, 570),
+		Vector2(2890, 562), Vector2(2910, 575)
+	]), Color("#9a7775", 0.75), 4.0)
+
+	# Scattered debris, kept off the main walking line.
+	for i in range(8):
+		var x := 2260.0 + float(i) * 112.0
+		var y := 588.0 - float((i * 17) % 16)
+		_add_polygon(area, "Debris_%02d" % i, PackedVector2Array([
+			Vector2(x - 18, y), Vector2(x - 5, y - 13),
+			Vector2(x + 16, y - 8), Vector2(x + 22, y + 2),
+			Vector2(x - 10, y + 5)
+		]), Color("#4b4248"))
+
+	_add_line(area, "EmergencyStripe", PackedVector2Array([
+		Vector2(2240, 575), Vector2(3100, 575)
+	]), Color("#8d3d47", 0.45), 3.0)
 
 
 func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
