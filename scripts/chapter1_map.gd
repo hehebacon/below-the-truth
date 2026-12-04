@@ -90,16 +90,25 @@ func _build_rock_details() -> void:
 
 	# Jagged stalactites hanging from the roof around the light opening.
 	_add_polygon(details, "StalactiteA", PackedVector2Array([
-		Vector2(-365, 120), Vector2(-315, 110), Vector2(-330, 205),
-		Vector2(-350, 240), Vector2(-360, 190)
+		Vector2(-368, 120), Vector2(-352, 120), Vector2(-352, 136),
+		Vector2(-344, 136), Vector2(-344, 168), Vector2(-336, 168),
+		Vector2(-336, 200), Vector2(-344, 200), Vector2(-344, 224),
+		Vector2(-352, 240), Vector2(-360, 224), Vector2(-360, 184),
+		Vector2(-368, 184), Vector2(-368, 152)
 	]), Color("#29373d"))
 	_add_polygon(details, "StalactiteB", PackedVector2Array([
-		Vector2(520, 125), Vector2(575, 135), Vector2(558, 225),
-		Vector2(540, 252), Vector2(530, 190)
+		Vector2(520, 128), Vector2(536, 128), Vector2(536, 144),
+		Vector2(552, 144), Vector2(552, 176), Vector2(560, 176),
+		Vector2(560, 216), Vector2(552, 216), Vector2(552, 240),
+		Vector2(544, 256), Vector2(536, 240), Vector2(536, 200),
+		Vector2(528, 200), Vector2(528, 160), Vector2(520, 160)
 	]), Color("#29373d"))
 	_add_polygon(details, "StalactiteC", PackedVector2Array([
-		Vector2(760, 115), Vector2(815, 125), Vector2(800, 220),
-		Vector2(780, 248), Vector2(770, 190)
+		Vector2(760, 120), Vector2(776, 120), Vector2(776, 136),
+		Vector2(792, 136), Vector2(792, 168), Vector2(800, 168),
+		Vector2(800, 216), Vector2(792, 216), Vector2(792, 240),
+		Vector2(784, 256), Vector2(776, 240), Vector2(776, 192),
+		Vector2(768, 192), Vector2(768, 152), Vector2(760, 152)
 	]), Color("#29373d"))
 
 	# Rubble and broken stone around the place where the player landed.
@@ -125,10 +134,18 @@ func _build_rock_details() -> void:
 
 	# A few stalagmites frame the lower cave without blocking the route.
 	_add_polygon(details, "StalagmiteLeft", PackedVector2Array([
-		Vector2(-470, 578), Vector2(-440, 475), Vector2(-410, 578)
+		Vector2(-472, 578), Vector2(-464, 562), Vector2(-464, 538),
+		Vector2(-456, 538), Vector2(-456, 514), Vector2(-448, 514),
+		Vector2(-448, 490), Vector2(-440, 474), Vector2(-432, 490),
+		Vector2(-432, 522), Vector2(-424, 522), Vector2(-424, 554),
+		Vector2(-416, 554), Vector2(-416, 578)
 	]), Color("#26343a"))
 	_add_polygon(details, "StalagmiteFar", PackedVector2Array([
-		Vector2(1450, 578), Vector2(1490, 455), Vector2(1530, 578)
+		Vector2(1448, 578), Vector2(1456, 554), Vector2(1464, 554),
+		Vector2(1464, 522), Vector2(1472, 522), Vector2(1472, 490),
+		Vector2(1480, 490), Vector2(1480, 466), Vector2(1490, 450),
+		Vector2(1498, 466), Vector2(1498, 498), Vector2(1506, 498),
+		Vector2(1506, 538), Vector2(1514, 538), Vector2(1514, 578)
 	]), Color("#26343a"))
 
 
@@ -207,7 +224,12 @@ func _add_platform(world_position: Vector2, platform_size: Vector2, platform_col
 	var visual := Polygon2D.new()
 	var half := platform_size * 0.5
 	visual.polygon = PackedVector2Array([
-		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
+		Vector2(-half.x, -half.y + 8), Vector2(-half.x + 8, -half.y + 8),
+		Vector2(-half.x + 8, -half.y), Vector2(-half.x + 24, -half.y),
+		Vector2(-half.x + 24, -half.y + 4), Vector2(-half.x + 40, -half.y + 4),
+		Vector2(-half.x + 40, -half.y), Vector2(half.x - 24, -half.y),
+		Vector2(half.x - 24, -half.y + 8), Vector2(half.x - 8, -half.y + 8),
+		Vector2(half.x - 8, -half.y + 4), Vector2(half.x, -half.y + 4),
 		Vector2(half.x, half.y), Vector2(-half.x, half.y)
 	])
 	visual.color = platform_color
