@@ -27,15 +27,6 @@ func _ready() -> void:
 	_build_world_boundaries()
 	_configure_camera_bounds()
 	_spawn_guiding_light()
-	_load_saved_map_layout()
-	# Keep the in-game editor available only in debug builds. Release exports
-	# never instantiate it, so players cannot open it with F6.
-	if OS.is_debug_build():
-		var editor := Node2D.new()
-		editor.name = "MapEditor"
-		editor.set_script(load("res://scripts/map_editor.gd"))
-		editor.set("map_root", self)
-		add_child(editor)
 
 
 func _configure_camera_bounds() -> void:
@@ -567,7 +558,6 @@ func _build_death_place() -> void:
 func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
 	var ladder := Area2D.new()
 	ladder.name = "EditableLadder_%03d" % get_tree().get_nodes_in_group("editable_map_objects").size()
-	ladder.add_to_group("editable_map_objects")
 	ladder.position = world_position
 	ladder.collision_layer = 2
 	ladder.collision_mask = 0
@@ -615,7 +605,6 @@ func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
 func _add_platform(world_position: Vector2, platform_size: Vector2, platform_color: Color) -> void:
 	var platform := StaticBody2D.new()
 	platform.name = "EditablePlatform_%03d" % get_tree().get_nodes_in_group("editable_map_objects").size()
-	platform.add_to_group("editable_map_objects")
 	platform.position = world_position
 	platform.collision_layer = 1
 	platform.collision_mask = 1
@@ -685,59 +674,3 @@ func _add_line(parent: Node2D, node_name: String, points: PackedVector2Array, ti
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	parent.add_child(line)
-
-
-func _load_saved_map_layout() -> void:
-	var path := "res://data/chapter1_layout.json"
-	if not FileAccess.file_exists(path):
-		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_warning("Could not open saved map layout.")
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not parsed is Array:
-		push_warning("Saved map layout is invalid; using the built-in layout.")
-		return
-
-	# Rebuild the editable objects from the saved list so deletions and additions
-	# persist exactly, rather than leaving removed default platforms behind.
-	for item in get_tree().get_nodes_in_group("editable_map_objects"):
-		var old_node := item as Node
-		if old_node != null and old_node.get_parent() != null:
-			old_node.get_parent().remove_child(old_node)
-			old_node.free()
-
-	for raw_entry in parsed:
-		if not raw_entry is Dictionary:
-			continue
-		var entry: Dictionary = raw_entry
-		var position_data: Array = entry.get("position", [0.0, 0.0])
-		var scale_data: Array = entry.get("scale", [1.0, 1.0])
-		var size_data: Array = entry.get("size", [180.0, 20.0])
-		var object_position := Vector2(float(position_data[0]), float(position_data[1]))
-		var object_scale := Vector2(float(scale_data[0]), float(scale_data[1]))
-		var object_size := Vector2(float(size_data[0]), float(size_data[1]))
-		if str(entry.get("kind", "platform")) == "ladder":
-			_add_ladder(object_position, object_size.y)
-		else:
-			_add_platform(object_position, object_size, Color("#46545b"))
-		var objects := get_tree().get_nodes_in_group("editable_map_objects")
-		if not objects.is_empty():
-			(objects[objects.size() - 1] as Node2D).scale = object_scale
-
-func save_map_layout(entries: Array) -> bool:
-	var data_directory := ProjectSettings.globalize_path("res://data")
-	if not DirAccess.dir_exists_absolute(data_directory):
-		var directory_error := DirAccess.make_dir_recursive_absolute(data_directory)
-		if directory_error != OK:
-			push_error("Could not create the map data folder.")
-			return false
-	var file := FileAccess.open("res://data/chapter1_layout.json", FileAccess.WRITE)
-	if file == null:
-		push_error("Could not write res://data/chapter1_layout.json.")
-		return false
-	file.store_string(JSON.stringify(entries, "\t"))
-	file.close()
-	return true
