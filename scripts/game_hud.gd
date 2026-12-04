@@ -26,7 +26,7 @@ func _play_chapter_title() -> void:
 	chapter_label.add_theme_constant_override("shadow_offset_x", 2)
 	chapter_label.add_theme_constant_override("shadow_offset_y", 2)
 	chapter_label.add_theme_font_size_override("font_size", 24)
-	chapter_label.text = "CHAPTER 1\\nTHE DESCENT"
+	chapter_label.text = "CHAPTER 1\nTHE DESCENT"
 	chapter_label.modulate.a = 0.0
 	add_child(chapter_label)
 	var tween := create_tween()
