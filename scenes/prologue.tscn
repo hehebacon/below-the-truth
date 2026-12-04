@@ -6,6 +6,9 @@
 [sub_resource type="RectangleShape2D" id="fall_shape"]
 size = Vector2(900, 120)
 
+[sub_resource type="RectangleShape2D" id="collapse_shape"]
+size = Vector2(150, 160)
+
 [sub_resource type="RectangleShape2D" id="path_shape"]
 size = Vector2(620, 48)
 
@@ -63,3 +66,11 @@ offset_bottom = 70.0
 theme_override_colors/font_color = Color(0.94, 0.91, 0.82, 1)
 theme_override_font_sizes/font_size = 16
 text = "Một con đường xa lạ nằm sâu trong vùng núi..."
+
+[node name="CollapseTrigger" type="Area2D" parent="."]
+position = Vector2(440, 470)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CollapseTrigger"]
+shape = SubResource("collapse_shape")
