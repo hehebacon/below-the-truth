@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/prologue.gd" id="2"]
@@ -96,11 +96,6 @@ color = Color("#52604c")
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector2(100, 440)
 
-[node name="Camera2D" parent="Player"]
-limit_left = -150
-limit_right = 820
-limit_top = -100
-limit_bottom = 900
 
 [node name="LeftWorldBoundary" type="StaticBody2D" parent="."]
 position = Vector2(-150, 400)
