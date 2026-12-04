@@ -206,7 +206,7 @@ func _interact() -> void:
 func _update_prompt() -> void:
 	prompt.visible = not nearby_interactables.is_empty()
 	if prompt.visible:
-		prompt.text = "E  INTERACT"
+		prompt.text = NexusLocale.text("interact")
 
 func _on_ladder_detector_area_entered(area: Area2D) -> void:
 	if area.is_in_group("ladders") and not nearby_ladders.has(area):
