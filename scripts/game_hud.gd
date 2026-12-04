@@ -180,7 +180,7 @@ func _play_chapter_title() -> void:
 	chapter_label.add_theme_constant_override("shadow_offset_x", 2)
 	chapter_label.add_theme_constant_override("shadow_offset_y", 2)
 	chapter_label.add_theme_font_size_override("font_size", 24)
-	chapter_label.text = "CHAPTER 1\\nTHE DESCENT"
+	chapter_label.text = NexusLocale.text("chapter_1") + "\n" + NexusLocale.text("chapter_1_name")
 	chapter_label.modulate.a = 0.0
 	add_child(chapter_label)
 	var tween := create_tween()
@@ -199,7 +199,7 @@ func update_stamina(current: float, maximum: float) -> void:
 	stamina_label.text = NexusLocale.text("stamina") % [roundi(current), roundi(maximum)]
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not event.is_echo():
+	if event.is_action_pressed("pause"):
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 		return
