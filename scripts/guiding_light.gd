@@ -5,6 +5,7 @@ extends Node2D
 
 var player: Node2D
 var shown_hint := -1
+var speech_layer: CanvasLayer
 var speech_panel: PanelContainer
 var speech_label: Label
 var speech_timer := 0.0
@@ -23,9 +24,14 @@ func _ready() -> void:
 	set_process(true)
 
 func _build_speech_bubble() -> void:
+	speech_layer = CanvasLayer.new()
+	speech_layer.name = "SpeechBubbleLayer"
+	speech_layer.layer = 5
+	add_child(speech_layer)
+
 	speech_panel = PanelContainer.new()
 	speech_panel.name = "SpeechBubble"
-	speech_panel.position = Vector2(-150, -122)
+	speech_panel.position = Vector2.ZERO
 	speech_panel.size = Vector2(300, 72)
 	speech_panel.custom_minimum_size = Vector2(300, 72)
 	speech_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -46,7 +52,7 @@ func _build_speech_bubble() -> void:
 	speech_label.add_theme_color_override("font_color", Color("#f3f5f0"))
 	speech_label.add_theme_font_size_override("font_size", 14)
 	speech_panel.add_child(speech_label)
-	add_child(speech_panel)
+	speech_layer.add_child(speech_panel)
 	speech_panel.visible = false
 
 func _show_hint(key: String) -> void:
@@ -60,6 +66,11 @@ func _process(delta: float) -> void:
 		return
 	var target := player.global_position + Vector2(follow_distance, -float_height)
 	global_position = global_position.lerp(target, minf(delta * 2.8, 1.0))
+	# Keep dialogue in screen space so Camera2D chunk zoom never scales the font.
+	var camera := get_viewport().get_camera_2d()
+	if camera and speech_panel:
+		var screen_position: Vector2 = get_viewport().get_canvas_transform() * global_position
+		speech_panel.position = screen_position + Vector2(-150.0, -122.0)
 	if speech_panel.visible:
 		speech_timer -= delta
 		if speech_timer <= 0.0:
