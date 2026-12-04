@@ -1,0 +1,85 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/game_hud.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/interactable_terminal.gd" id="3"]
+
+[sub_resource type="RectangleShape2D" id="floor_shape"]
+size = Vector2(2200, 60)
+
+[sub_resource type="RectangleShape2D" id="platform_shape"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="terminal_shape"]
+size = Vector2(70, 90)
+
+[node name="Main" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -1000.0
+offset_top = -500.0
+offset_right = 2500.0
+offset_bottom = 900.0
+color = Color(0.035, 0.055, 0.08, 1)
+
+[node name="FarGlow" type="Polygon2D" parent="."]
+z_index = -5
+position = Vector2(920, 300)
+polygon = PackedVector2Array(-400, -200, 400, -200, 400, 200, -400, 200)
+color = Color(0.08, 0.14, 0.18, 0.45)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(600, 610)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Visual" type="Polygon2D" parent="Floor"]
+polygon = PackedVector2Array(-1100, -30, 1100, -30, 1100, 30, -1100, 30)
+color = Color(0.16, 0.19, 0.22, 1)
+
+[node name="PlatformA" type="StaticBody2D" parent="."]
+position = Vector2(420, 465)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformA"]
+shape = SubResource("platform_shape")
+
+[node name="Visual" type="Polygon2D" parent="PlatformA"]
+polygon = PackedVector2Array(-90, -10, 90, -10, 90, 10, -90, 10)
+color = Color(0.24, 0.29, 0.32, 1)
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(120, 550)
+
+[node name="Terminal" type="Area2D" parent="."]
+position = Vector2(790, 550)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3")
+groups = [&"interactables"]
+message = "TERMINAL 01\nNguồn điện chính đã bị ngắt. Có dấu vết cho thấy hệ thống đã tự khóa trước khi xảy ra sự cố."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terminal"]
+shape = SubResource("terminal_shape")
+
+[node name="Visual" type="Polygon2D" parent="Terminal"]
+polygon = PackedVector2Array(-25, -40, 25, -40, 25, 40, -25, 40)
+color = Color(0.18, 0.65, 0.7, 1)
+
+[node name="Ladder" type="Area2D" parent="."]
+position = Vector2(1050, 510)
+collision_layer = 2
+collision_mask = 0
+groups = [&"ladders"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ladder"]
+shape = SubResource("terminal_shape")
+
+[node name="Visual" type="Polygon2D" parent="Ladder"]
+polygon = PackedVector2Array(-18, -70, -12, -70, -12, 70, -18, 70, 12, -70, 18, -70, 18, 70, 12, 70)
+color = Color(0.55, 0.58, 0.6, 1)
+
+[node name="GameHUD" parent="." instance=ExtResource("2")]

@@ -1,0 +1,41 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="1"]
+
+[node name="GameHUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 520.0
+offset_bottom = 58.0
+theme_override_font_sizes/font_size = 22
+text = "PROJECT: NEXUS  |  CHAPTER 01"
+
+[node name="Objective" type="Label" parent="."]
+offset_left = 30.0
+offset_top = 64.0
+offset_right = 600.0
+offset_bottom = 92.0
+text = "MỤC TIÊU: Tìm lối ra khỏi khu vực đổ nát"
+
+[node name="Controls" type="Label" parent="."]
+offset_left = 28.0
+offset_top = 660.0
+offset_right = 900.0
+offset_bottom = 695.0
+text = "A/D: Di chuyển    SPACE: Nhảy    W/S: Leo    E: Tương tác"
+
+[node name="MessagePanel" type="PanelContainer" parent="."]
+offset_left = 340.0
+offset_top = 500.0
+offset_right = 940.0
+offset_bottom = 630.0
+
+[node name="MessageLabel" type="Label" parent="MessagePanel"]
+custom_minimum_size = Vector2(560, 90)
+text = ""
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
