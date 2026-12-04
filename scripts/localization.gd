@@ -74,7 +74,6 @@ const TRANSLATIONS := {
 		"chapter_1_name": "LA DESCENTE"
 	}
 }
-}
 
 var current_language := "en"
 
