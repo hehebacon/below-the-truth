@@ -8,28 +8,21 @@ var shown_hint := -1
 var hint_label: Label
 
 const HINTS := [
-	{"x": 120.0, "text": "A / D  —  Move"},
-	{"x": 330.0, "text": "SPACE  —  Jump across the ledge"},
-	{"x": 640.0, "text": "Press SPACE again in mid-air to double jump"},
-	{"x": 755.0, "text": "Something is glowing ahead... Press E to interact"}
+	{"x": 120.0, "key": "hint_move"},
+	{"x": 330.0, "key": "hint_jump"},
+	{"x": 640.0, "key": "hint_double_jump"},
+	{"x": 755.0, "key": "hint_interact"}
 ]
 
 func _ready() -> void:
 	player = get_parent().get_node_or_null("Player")
 	hint_label = Label.new()
 	hint_label.name = "Hint"
-	hint_label.position = Vector2(-92, -72)
-	hint_label.size = Vector2(230, 42)
-	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_label.add_theme_color_override("font_color", Color("#fff1c7"))
-	hint_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	hint_label.add_theme_constant_override("shadow_offset_x", 2)
-	hint_label.add_theme_constant_override("shadow_offset_y", 2)
-	hint_label.add_theme_font_size_override("font_size", 12)
+	hint_label.visible = false
 	add_child(hint_label)
-	hint_label.text = ""
+	var hud := get_tree().get_first_node_in_group("game_hud")
+	if hud and hud.has_method("show_dialogue"):
+		hud.show_dialogue("GUIDING LIGHT", NexusLocale.text("dialogue_greeting"))
 	set_process(true)
 
 func _process(delta: float) -> void:
@@ -43,11 +36,9 @@ func _process(delta: float) -> void:
 			next_hint = i
 	if next_hint != shown_hint:
 		shown_hint = next_hint
-		hint_label.text = str(HINTS[shown_hint]["text"])
-		hint_label.modulate.a = 1.0
-		var tween := create_tween()
-		tween.tween_interval(4.0)
-		tween.tween_property(hint_label, "modulate:a", 0.0, 0.8)
+		var hud := get_tree().get_first_node_in_group("game_hud")
+		if hud and hud.has_method("show_dialogue"):
+			hud.show_dialogue("GUIDING LIGHT", NexusLocale.text(str(HINTS[shown_hint]["key"])))
 	queue_redraw()
 
 func _draw() -> void:
