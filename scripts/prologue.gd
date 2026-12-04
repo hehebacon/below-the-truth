@@ -11,6 +11,12 @@ func _ready() -> void:
 	$FallTrigger.body_entered.connect(_on_fall_trigger_body_entered)
 	$CollapseTrigger.body_entered.connect(_on_collapse_trigger_body_entered)
 	intro_text.modulate.a = 0.0
+	var camera := player.get_node_or_null("Camera2D") as Camera2D
+	if camera:
+		camera.limit_left = -150
+		camera.limit_right = 820
+		camera.limit_top = -100
+		camera.limit_bottom = 900
 
 
 func _on_collapse_trigger_body_entered(body: Node2D) -> void:
