@@ -42,12 +42,12 @@ func _build_dialogue_box() -> void:
 	dialogue_panel.add_child(column)
 	dialogue_speaker = Label.new()
 	dialogue_speaker.add_theme_color_override("font_color", Color("#8edcf0"))
-	dialogue_speaker.add_theme_font_size_override("font_size", 13)
+	dialogue_speaker.add_theme_font_size_override("font_size", 16)
 	column.add_child(dialogue_speaker)
 	dialogue_text = Label.new()
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_text.add_theme_color_override("font_color", Color("#f3efe4"))
-	dialogue_text.add_theme_font_size_override("font_size", 15)
+	dialogue_text.add_theme_font_size_override("font_size", 20)
 	column.add_child(dialogue_text)
 	dialogue_panel.modulate.a = 0.0
 	dialogue_panel.visible = false
@@ -82,9 +82,6 @@ func _play_chapter_title() -> void:
 	chapter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	chapter_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	chapter_label.add_theme_color_override("font_color", Color("#f0e8d5"))
-	chapter_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	chapter_label.add_theme_constant_override("shadow_offset_x", 2)
-	chapter_label.add_theme_constant_override("shadow_offset_y", 2)
 	chapter_label.add_theme_font_size_override("font_size", 24)
 	chapter_label.text = NexusLocale.text("chapter_1") + "\n" + NexusLocale.text("chapter_1_name")
 	chapter_label.modulate.a = 0.0
