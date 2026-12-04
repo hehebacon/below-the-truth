@@ -3,7 +3,7 @@ extends CanvasLayer
 @onready var message_panel: PanelContainer = $MessagePanel
 @onready var message_label: Label = $MessagePanel/MessageLabel
 @onready var stamina_bar: ProgressBar = $StaminaBar
-@onready var stamina_label: Label = $StaminaLabel
+@onready var stamina_label: Label = $StaminaBar/StaminaLabel
 
 func _ready() -> void:
 	add_to_group("game_hud")
