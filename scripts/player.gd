@@ -6,16 +6,17 @@ class_name NexusPlayer
 @export var crouch_speed: float = 120.0
 @export var jump_velocity: float = -430.0
 @export var climb_speed: float = 170.0
+@export_range(1, 5) var max_jumps: int = 2
 
 const STANDING_SIZE := Vector2(28.0, 54.0)
 const CROUCH_SIZE := Vector2(28.0, 32.0)
-const FLOOR_BOTTOM := 27.0
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var nearby_ladders: Array[Area2D] = []
 var nearby_interactables: Array[Area2D] = []
 var is_climbing := false
 var is_crouching := false
+var jumps_used := 0
 
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
@@ -24,6 +25,9 @@ var is_crouching := false
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("move_left", "move_right")
 	var ladder := _get_active_ladder()
+
+	if is_on_floor():
+		jumps_used = 0
 
 	if ladder and (Input.is_action_pressed("climb_up") or Input.is_action_pressed("climb_down")):
 		is_climbing = true
@@ -36,14 +40,17 @@ func _physics_process(delta: float) -> void:
 	if is_climbing and ladder:
 		velocity.x = direction * move_speed * 0.65
 		velocity.y = Input.get_axis("climb_up", "climb_down") * climb_speed
-		if Input.is_action_just_pressed("jump"):
+		if Input.is_action_just_pressed("jump") and not is_crouching:
 			is_climbing = false
 			velocity.y = jump_velocity
+			jumps_used = 1
 	else:
 		if not is_on_floor():
 			velocity.y += gravity * delta
-		elif Input.is_action_just_pressed("jump") and not is_crouching:
+
+		if Input.is_action_just_pressed("jump") and not is_crouching and jumps_used < max_jumps:
 			velocity.y = jump_velocity
+			jumps_used += 1
 
 		var horizontal_speed := move_speed
 		if is_crouching:
