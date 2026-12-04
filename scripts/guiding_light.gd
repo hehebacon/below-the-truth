@@ -8,7 +8,7 @@ var shown_hint := -1
 var hint_label: Label
 
 const HINTS := [
-	{"x": 120.0, "key": "hint_move"},
+	{"x": 220.0, "key": "hint_move"},
 	{"x": 330.0, "key": "hint_jump"},
 	{"x": 640.0, "key": "hint_double_jump"},
 	{"x": 755.0, "key": "hint_interact"}
