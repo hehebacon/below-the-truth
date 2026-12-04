@@ -183,18 +183,32 @@ func _build_tilemap() -> void:
 
 func _paint_tile(image: Image, tile_x: int, base: Color, accent: Color, shadow: Color) -> void:
 	var start_x := tile_x * TILE_SIZE
+	# Pixel-art base: deliberately use hard-edged clusters, never smooth gradients.
 	for y in range(TILE_SIZE):
 		for x in range(TILE_SIZE):
 			var color := base
-			if y < 3 or y > TILE_SIZE - 4 or x == 0 or x == TILE_SIZE - 1:
+			if y < 4 or y >= TILE_SIZE - 4 or x < 2 or x >= TILE_SIZE - 2:
 				color = shadow
-			elif (x + y * 3) % 17 == 0:
+			elif ((x / 4) + (y / 4) + tile_x) % 5 == 0:
 				color = accent
 			image.set_pixel(start_x + x, y, color)
 
-	for x in range(4, TILE_SIZE - 4):
-		image.set_pixel(start_x + x, 5, accent)
-		image.set_pixel(start_x + x, TILE_SIZE - 6, shadow)
+	# Broken strata and small angular mineral highlights.
+	for x in range(4, TILE_SIZE - 5, 4):
+		image.set_pixel(start_x + x, 6 + ((x / 4) % 3), accent)
+		image.set_pixel(start_x + x + 1, 7 + ((x / 4) % 3), accent)
+		image.set_pixel(start_x + x, TILE_SIZE - 8, shadow)
+	for y in range(10, TILE_SIZE - 8, 6):
+		var px := 5 + ((y * 3 + tile_x * 7) % 20)
+		image.set_pixel(start_x + px, y, accent)
+		image.set_pixel(start_x + px + 1, y, accent)
+		image.set_pixel(start_x + px, y + 1, shadow)
+
+	# A few chunky chips make each tile read as hand-placed pixel art.
+	var chip_x := 8 + (tile_x * 7) % 12
+	image.set_pixel(start_x + chip_x, 13, shadow)
+	image.set_pixel(start_x + chip_x + 1, 13, shadow)
+	image.set_pixel(start_x + chip_x, 14, accent)
 
 
 func _build_object_platforms() -> void:
