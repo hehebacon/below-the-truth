@@ -11,6 +11,9 @@ size = Vector2(28, 54)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interaction_detector"]
 size = Vector2(28, 54)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dash_hitbox"]
+size = Vector2(90, 34)
+
 [node name="Player" type="CharacterBody2D"]
 script = ExtResource("1")
 collision_layer = 1
@@ -55,3 +58,13 @@ shape = SubResource("RectangleShape2D_interaction_detector")
 [connection signal="area_exited" from="LadderDetector" to="." method="_on_ladder_detector_area_exited"]
 [connection signal="area_entered" from="InteractionDetector" to="." method="_on_interaction_detector_area_entered"]
 [connection signal="area_exited" from="InteractionDetector" to="." method="_on_interaction_detector_area_exited"]
+
+[node name="DashHitbox" type="Area2D" parent=".]
+position = Vector2(42, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DashHitbox"]
+shape = SubResource("RectangleShape2D_dash_hitbox")
