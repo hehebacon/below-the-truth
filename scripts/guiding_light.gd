@@ -32,8 +32,8 @@ func _build_speech_bubble() -> void:
 	speech_panel = PanelContainer.new()
 	speech_panel.name = "SpeechBubble"
 	speech_panel.position = Vector2.ZERO
-	speech_panel.size = Vector2(440, 112)
-	speech_panel.custom_minimum_size = Vector2(440, 112)
+	speech_panel.size = Vector2(500, 124)
+	speech_panel.custom_minimum_size = Vector2(500, 124)
 	speech_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.025, 0.045, 0.065, 0.94)
@@ -51,11 +51,8 @@ func _build_speech_bubble() -> void:
 	speech_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speech_label.add_theme_color_override("font_color", Color("#ffffff"))
 	speech_label.add_theme_color_override("font_outline_color", Color("#071018"))
-	speech_label.add_theme_constant_override("outline_size", 4)
-	speech_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
-	speech_label.add_theme_constant_override("shadow_offset_x", 2)
-	speech_label.add_theme_constant_override("shadow_offset_y", 2)
-	speech_label.add_theme_font_size_override("font_size", 20)
+	speech_label.add_theme_constant_override("outline_size", 1)
+	speech_label.add_theme_font_size_override("font_size", 24)
 	speech_panel.add_child(speech_label)
 	speech_layer.add_child(speech_panel)
 	speech_panel.visible = false
@@ -75,7 +72,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_2d()
 	if camera and speech_panel:
 		var screen_position: Vector2 = get_viewport().get_canvas_transform() * global_position
-		speech_panel.position = screen_position + Vector2(-220.0, -168.0)
+		speech_panel.position = screen_position + Vector2(-250.0, -176.0)
 	if speech_panel.visible:
 		speech_timer -= delta
 		if speech_timer <= 0.0:
