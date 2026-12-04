@@ -28,11 +28,14 @@ func _ready() -> void:
 	_configure_camera_bounds()
 	_spawn_guiding_light()
 	_load_saved_map_layout()
-	var editor := Node2D.new()
-	editor.name = "MapEditor"
-	editor.set_script(load("res://scripts/map_editor.gd"))
-	editor.set("map_root", self)
-	add_child(editor)
+	# Keep the in-game editor available only in debug builds. Release exports
+	# never instantiate it, so players cannot open it with F6.
+	if OS.is_debug_build():
+		var editor := Node2D.new()
+		editor.name = "MapEditor"
+		editor.set_script(load("res://scripts/map_editor.gd"))
+		editor.set("map_root", self)
+		add_child(editor)
 
 
 func _configure_camera_bounds() -> void:
