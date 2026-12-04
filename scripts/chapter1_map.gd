@@ -32,9 +32,9 @@ func _ready() -> void:
 func _configure_camera_bounds() -> void:
 	var camera := get_node_or_null("Player/Camera2D") as Camera2D
 	if camera:
-		# Smoothly pan between room frames instead of snapping when crossing a chunk.
-		camera.position_smoothing_enabled = true
-		camera.position_smoothing_speed = 3.0
+		# The map script performs the room-to-room camera interpolation itself.
+		# Disable built-in smoothing so the two systems do not fight each other.
+		camera.position_smoothing_enabled = false
 		camera.limit_enabled = false
 		camera.offset = Vector2.ZERO
 
@@ -69,12 +69,18 @@ func _process(delta: float) -> void:
 		(float(active_chunk["left"]) + float(active_chunk["right"])) * 0.5,
 		(chunk_top + chunk_bottom) * 0.5
 	)
-	# Camera2D is a child of Player: offset its local position so its world
-	# center stays on the chunk center, independent of the player's movement.
-	camera.position = chunk_center - player.global_position
-	# Camera2D smooths the pan; interpolate zoom separately for a soft room transition.
+	# Smoothly move the camera's WORLD position toward the active room center.
+	# Using global_position is important because Camera2D is a child of Player:
+	# setting local position directly would counteract the parent transform and
+	# can make the room transition appear to snap instead of glide.
+	var pan_weight := 1.0 - exp(-delta * 2.2)
+	camera.global_position = camera.global_position.lerp(chunk_center, pan_weight)
+
+	# Ease the zoom at the same time, with a slightly slower response so both
+	# the camera pan and framing feel like one continuous transition.
 	var zoom_target := Vector2.ONE * fit_zoom
-	camera.zoom = camera.zoom.lerp(zoom_target, 1.0 - exp(-delta * 2.8))
+	var zoom_weight := 1.0 - exp(-delta * 1.8)
+	camera.zoom = camera.zoom.lerp(zoom_target, zoom_weight)
 	var hud := get_tree().get_first_node_in_group("game_hud")
 	if hud and hud.has_method("update_area"):
 		hud.update_area(str(active_chunk["name"]), int(active_chunk["difficulty"]))
