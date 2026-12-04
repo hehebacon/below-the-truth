@@ -8,12 +8,12 @@ const MAP_OFFSET := Vector2(-512, 0)
 # Each room owns a fixed camera frame. Larger rooms use a smaller zoom value
 # so the whole room can be seen without the camera chasing the player.
 const CAMERA_CHUNKS: Array[Dictionary] = [
-	{"left": -520.0, "right": 500.0, "center_x": -10.0, "center_y": 500.0, "zoom": 0.62},
-	{"left": 500.0, "right": 1350.0, "center_x": 925.0, "center_y": 500.0, "zoom": 0.75},
-	{"left": 1350.0, "right": 2250.0, "center_x": 1800.0, "center_y": 490.0, "zoom": 0.71},
-	{"left": 2250.0, "right": 3100.0, "center_x": 2675.0, "center_y": 490.0, "zoom": 0.75},
-	{"left": 3100.0, "right": 3950.0, "center_x": 3525.0, "center_y": 490.0, "zoom": 0.75},
-	{"left": 3950.0, "right": 4700.0, "center_x": 4325.0, "center_y": 490.0, "zoom": 0.82}
+	{"left": -520.0, "right": 500.0, "center_x": -10.0, "center_y": 500.0, "zoom": 0.62, "name": "CAVE ENTRANCE", "difficulty": 1},
+	{"left": 500.0, "right": 1350.0, "center_x": 925.0, "center_y": 500.0, "zoom": 0.75, "name": "BROKEN DESCENT", "difficulty": 2},
+	{"left": 1350.0, "right": 2250.0, "center_x": 1800.0, "center_y": 490.0, "zoom": 0.71, "name": "LOWER CAVERNS", "difficulty": 2},
+	{"left": 2250.0, "right": 3100.0, "center_x": 2675.0, "center_y": 490.0, "zoom": 0.75, "name": "THE DEATH PLACE", "difficulty": 3},
+	{"left": 3100.0, "right": 3950.0, "center_x": 3525.0, "center_y": 490.0, "zoom": 0.75, "name": "FRACTURED PASSAGE", "difficulty": 4},
+	{"left": 3950.0, "right": 4700.0, "center_x": 4325.0, "center_y": 490.0, "zoom": 0.82, "name": "DEEP ABYSS", "difficulty": 5}
 ]
 
 func _ready() -> void:
@@ -64,6 +64,9 @@ func _process(delta: float) -> void:
 
 	var target_zoom := Vector2.ONE * float(active_chunk["zoom"])
 	camera.zoom = camera.zoom.lerp(target_zoom, 1.0 - exp(-delta * 2.8))
+	var hud := get_tree().get_first_node_in_group("game_hud")
+	if hud and hud.has_method("update_area"):
+		hud.update_area(str(active_chunk["name"]), int(active_chunk["difficulty"]))
 
 
 func _build_world_boundaries() -> void:
