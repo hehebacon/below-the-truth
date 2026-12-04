@@ -1,6 +1,25 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_hud.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_background"]
+bg_color = Color(0.055, 0.075, 0.085, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.32, 0.34, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.12, 0.82, 0.38, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="GameHUD" type="CanvasLayer"]
 script = ExtResource("1")
@@ -20,22 +39,30 @@ offset_right = 600.0
 offset_bottom = 92.0
 text = "MỤC TIÊU: Tìm lối ra khỏi khu vực đổ nát"
 
-[node name="StaminaLabel" type="Label" parent="."]
-offset_left = 28.0
-offset_top = 108.0
-offset_right = 260.0
-offset_bottom = 132.0
-theme_override_font_sizes/font_size = 16
-text = "STAMINA  200 / 200"
-
 [node name="StaminaBar" type="ProgressBar" parent="."]
 offset_left = 28.0
-offset_top = 136.0
-offset_right = 268.0
-offset_bottom = 154.0
+offset_top = 112.0
+offset_right = 288.0
+offset_bottom = 140.0
+theme_override_styles/background = SubResource("StyleBoxFlat_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 max_value = 200.0
 value = 200.0
 show_percentage = false
+
+[node name="StaminaLabel" type="Label" parent="StaminaBar"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "STAMINA  200 / 200"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Controls" type="Label" parent="."]
 offset_left = 28.0
