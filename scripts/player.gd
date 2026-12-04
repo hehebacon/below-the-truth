@@ -1,11 +1,11 @@
 extends CharacterBody2D
 class_name NexusPlayer
 
-@export var move_speed: float = 220.0
-@export var run_speed: float = 520.0
-@export var crouch_speed: float = 75.0
+@export var move_speed: float = 110.0
+@export var run_speed: float = 260.0
+@export var crouch_speed: float = 37.5
 @export var jump_velocity: float = -430.0
-@export var climb_speed: float = 170.0
+@export var climb_speed: float = 85.0
 @export_range(1, 5) var max_jumps: int = 2
 
 @export var max_stamina: float = 200.0
