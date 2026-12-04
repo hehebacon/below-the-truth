@@ -141,7 +141,12 @@ func _build_palette(image: Image) -> Array[Color]:
 
 	var result: Array[Color] = []
 	for i in range(mini(PALETTE_SIZE, keys.size())):
-		result.append(Color.from_rgba32(int(keys[i])))
+		var packed := int(keys[i])
+		var r := float((packed >> 24) & 0xff) / 255.0
+		var g := float((packed >> 16) & 0xff) / 255.0
+		var b := float((packed >> 8) & 0xff) / 255.0
+		var a := float(packed & 0xff) / 255.0
+		result.append(Color(r, g, b, a))
 	return result
 
 
