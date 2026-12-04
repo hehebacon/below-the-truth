@@ -9,7 +9,7 @@ func _ready() -> void:
 	_build_cave_backdrop()
 	_build_sunlight()
 	_build_rock_details()
-	_build_tilemap()
+	_build_painted_cave_floor()
 	_build_object_platforms()
 
 
@@ -20,38 +20,100 @@ func _build_cave_backdrop() -> void:
 	add_child(backdrop)
 
 	_add_polygon(backdrop, "DeepCaveWall", PackedVector2Array([
-		Vector2(-700, -260), Vector2(1900, -260), Vector2(1900, 720),
-		Vector2(-700, 720)
-	]), Color("#101820"))
+		Vector2(-700, -260), Vector2(1900, -260), Vector2(1900, 720), Vector2(-700, 720)
+	]), Color("#0b111b"))
 
-	# Uneven ceiling leaves a broken opening above the starting area.
+	# Soft, sweeping cave silhouettes replace the old blocky pixel-art shapes.
+	_add_polygon(backdrop, "DistantCavern", PackedVector2Array([
+		Vector2(-700, 330), Vector2(-570, 290), Vector2(-440, 310), Vector2(-300, 250),
+		Vector2(-160, 285), Vector2(-20, 235), Vector2(130, 280), Vector2(280, 250),
+		Vector2(430, 300), Vector2(600, 255), Vector2(780, 300), Vector2(960, 245),
+		Vector2(1140, 285), Vector2(1320, 240), Vector2(1510, 290), Vector2(1700, 255),
+		Vector2(1900, 300), Vector2(1900, 720), Vector2(-700, 720)
+	]), Color("#17232d"))
+
 	_add_polygon(backdrop, "CeilingLeft", PackedVector2Array([
-		Vector2(-700, -220), Vector2(-120, -220), Vector2(-80, -80),
-		Vector2(-145, 25), Vector2(-210, 105), Vector2(-300, 145),
-		Vector2(-430, 125), Vector2(-700, 185)
-	]), Color("#202c32"))
-
+		Vector2(-700, -220), Vector2(-120, -220), Vector2(-105, -130), Vector2(-82, -75),
+		Vector2(-112, -12), Vector2(-148, 45), Vector2(-205, 91), Vector2(-270, 119),
+		Vector2(-350, 132), Vector2(-435, 113), Vector2(-520, 145), Vector2(-700, 185)
+	]), Color("#26323a"))
 	_add_polygon(backdrop, "CeilingRight", PackedVector2Array([
-		Vector2(360, -220), Vector2(1900, -220), Vector2(1900, 150),
-		Vector2(1600, 115), Vector2(1370, 160), Vector2(1130, 125),
-		Vector2(920, 165), Vector2(720, 105), Vector2(520, 145),
-		Vector2(430, 80)
-	]), Color("#202c32"))
+		Vector2(360, -220), Vector2(1900, -220), Vector2(1900, 150), Vector2(1740, 128),
+		Vector2(1600, 105), Vector2(1460, 138), Vector2(1320, 151), Vector2(1190, 124),
+		Vector2(1060, 150), Vector2(930, 135), Vector2(820, 104), Vector2(700, 133),
+		Vector2(590, 118), Vector2(490, 142), Vector2(430, 80)
+	]), Color("#26323a"))
 
-	# Far rock layers create depth without covering the playable route.
-	_add_polygon(backdrop, "FarRidgeLeft", PackedVector2Array([
-		Vector2(-650, 365), Vector2(-490, 300), Vector2(-350, 335),
-		Vector2(-220, 275), Vector2(-60, 340), Vector2(90, 300),
-		Vector2(250, 365), Vector2(410, 320), Vector2(570, 375),
-		Vector2(570, 590), Vector2(-650, 590)
-	]), Color("#18242a"))
+	# Broad rock shelves and shadow layers give the cavern a hand-painted depth.
+	_add_polygon(backdrop, "LeftMidgroundShelf", PackedVector2Array([
+		Vector2(-700, 405), Vector2(-600, 365), Vector2(-505, 376), Vector2(-420, 342),
+		Vector2(-330, 360), Vector2(-240, 322), Vector2(-150, 350), Vector2(-65, 330),
+		Vector2(20, 370), Vector2(95, 355), Vector2(170, 390), Vector2(170, 590),
+		Vector2(-700, 590)
+	]), Color("#202e38"))
+	_add_polygon(backdrop, "RightMidgroundShelf", PackedVector2Array([
+		Vector2(500, 390), Vector2(590, 350), Vector2(690, 367), Vector2(790, 325),
+		Vector2(900, 350), Vector2(1010, 308), Vector2(1120, 342), Vector2(1230, 315),
+		Vector2(1350, 352), Vector2(1470, 320), Vector2(1590, 356), Vector2(1710, 332),
+		Vector2(1900, 370), Vector2(1900, 610), Vector2(500, 610)
+	]), Color("#1c2933"))
 
-	_add_polygon(backdrop, "FarRidgeRight", PackedVector2Array([
-		Vector2(540, 385), Vector2(710, 325), Vector2(880, 360),
-		Vector2(1050, 295), Vector2(1230, 355), Vector2(1400, 305),
-		Vector2(1580, 365), Vector2(1900, 320), Vector2(1900, 590),
-		Vector2(540, 590)
-	]), Color("#18242a"))
+	# Painted mineral seams and soft contour strokes.
+	_add_line(backdrop, "LeftRockContour", PackedVector2Array([
+		Vector2(-650, 385), Vector2(-530, 348), Vector2(-430, 360), Vector2(-330, 326),
+		Vector2(-230, 340), Vector2(-140, 310)
+	]), Color("#52616a", 0.32), 3.0)
+	_add_line(backdrop, "RightRockContour", PackedVector2Array([
+		Vector2(600, 368), Vector2(710, 340), Vector2(820, 300), Vector2(925, 327),
+		Vector2(1040, 286), Vector2(1150, 320), Vector2(1270, 292)
+	]), Color("#56636b", 0.26), 3.0)
+
+	_add_polygon(backdrop, "ShadowPool", PackedVector2Array([
+		Vector2(-700, 565), Vector2(-350, 540), Vector2(-40, 555), Vector2(260, 530),
+		Vector2(540, 550), Vector2(850, 525), Vector2(1200, 552), Vector2(1550, 525),
+		Vector2(1900, 560), Vector2(1900, 720), Vector2(-700, 720)
+	]), Color("#101a24"))
+
+
+func _build_painted_cave_floor() -> void:
+	var floor_art := Node2D.new()
+	floor_art.name = "PaintedCaveFloor"
+	floor_art.z_index = -1
+	add_child(floor_art)
+
+	_add_polygon(floor_art, "FloorRockMass", PackedVector2Array([
+		Vector2(-700, 574), Vector2(-560, 568), Vector2(-430, 578), Vector2(-300, 566),
+		Vector2(-160, 575), Vector2(-30, 563), Vector2(110, 574), Vector2(250, 562),
+		Vector2(390, 575), Vector2(530, 564), Vector2(680, 576), Vector2(830, 563),
+		Vector2(980, 576), Vector2(1130, 562), Vector2(1280, 575), Vector2(1430, 562),
+		Vector2(1580, 575), Vector2(1740, 563), Vector2(1900, 575), Vector2(1900, 760),
+		Vector2(-700, 760)
+	]), Color("#303b40"))
+	_add_polygon(floor_art, "FloorTopLight", PackedVector2Array([
+		Vector2(-700, 574), Vector2(-560, 568), Vector2(-430, 578), Vector2(-300, 566),
+		Vector2(-160, 575), Vector2(-30, 563), Vector2(110, 574), Vector2(250, 562),
+		Vector2(390, 575), Vector2(530, 564), Vector2(680, 576), Vector2(830, 563),
+		Vector2(980, 576), Vector2(1130, 562), Vector2(1280, 575), Vector2(1430, 562),
+		Vector2(1580, 575), Vector2(1740, 563), Vector2(1900, 575), Vector2(1900, 592),
+		Vector2(-700, 592)
+	]), Color("#647078", 0.65))
+
+	# Individual rock faces, painted highlights and cracks.
+	for i in range(18):
+		var x := -620.0 + float(i) * 145.0
+		var y := 620.0 + float((i * 37) % 52)
+		var w := 42.0 + float((i * 19) % 34)
+		var h := 18.0 + float((i * 13) % 20)
+		_add_polygon(floor_art, "LooseStone_%02d" % i, PackedVector2Array([
+			Vector2(x - w, y), Vector2(x - w * 0.72, y - h * 0.55),
+			Vector2(x - w * 0.18, y - h), Vector2(x + w * 0.48, y - h * 0.78),
+			Vector2(x + w, y - h * 0.12), Vector2(x + w * 0.72, y + h * 0.48),
+			Vector2(x - w * 0.55, y + h * 0.55)
+		]), Color("#46535a"))
+		_add_line(floor_art, "StoneHighlight_%02d" % i, PackedVector2Array([
+			Vector2(x - w * 0.62, y - h * 0.5), Vector2(x - w * 0.16, y - h * 0.9),
+			Vector2(x + w * 0.42, y - h * 0.72)
+		]), Color("#879197", 0.42), 2.0)
 
 
 func _build_sunlight() -> void:
