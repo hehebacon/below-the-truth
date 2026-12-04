@@ -25,6 +25,7 @@ func _on_fall_trigger_body_entered(body: Node2D) -> void:
 	await get_tree().create_timer(1.2).timeout
 	var fade := ColorRect.new()
 	fade.color = Color.BLACK
+	fade.modulate.a = 0.0
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	$CanvasLayer.add_child(fade)
 	var fade_tween := create_tween()
