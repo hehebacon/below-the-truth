@@ -31,6 +31,7 @@ offset_right = 520.0
 offset_bottom = 58.0
 theme_override_font_sizes/font_size = 22
 text = "PROJECT: NEXUS"
+visible = false
 
 [node name="Objective" type="Label" parent="."]
 offset_left = 30.0
@@ -38,6 +39,7 @@ offset_top = 64.0
 offset_right = 600.0
 offset_bottom = 92.0
 text = "OBJECTIVE: Find a way out of the ruins"
+visible = false
 
 [node name="StaminaBar" type="ProgressBar" parent="."]
 offset_left = 28.0
@@ -70,6 +72,7 @@ offset_top = 660.0
 offset_right = 900.0
 offset_bottom = 695.0
 text = "A/D: Move    SHIFT: Sprint    SPACE: Jump    W/S: Climb    E: Interact"
+visible = false
 
 [node name="MessagePanel" type="PanelContainer" parent="."]
 offset_left = 340.0
