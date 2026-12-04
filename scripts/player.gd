@@ -39,6 +39,7 @@ var stamina_regen_timer: float = 0.0
 var stamina_was_empty := false
 
 var dash_direction := Vector2.RIGHT
+var dash_aim_direction := Vector2.RIGHT
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
 
@@ -73,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	_update_stamina(delta)
 	_update_dash_timers(delta)
 	_update_dash_hitbox()
+	_update_dash_hud()
 
 	if Input.is_action_just_pressed("dash") and dash_cooldown_timer <= 0.0 and not is_climbing and not is_crouching:
 		_start_dash()
@@ -119,6 +121,7 @@ func _start_dash() -> void:
 	if aim.length_squared() < 1.0:
 		aim = Vector2.RIGHT * body_visual.scale.x
 	dash_direction = aim.normalized()
+	dash_aim_direction = dash_direction
 	dash_timer = dash_duration
 	dash_cooldown_timer = dash_cooldown
 	is_climbing = false
@@ -137,10 +140,16 @@ func _update_dash_timers(delta: float) -> void:
 
 func _update_dash_hitbox() -> void:
 	var aim := get_global_mouse_position() - global_position
-	if aim.length_squared() > 1.0 and dash_timer <= 0.0:
-		dash_direction = aim.normalized()
-	dash_hitbox.position = dash_direction * 42.0
-	dash_hitbox.rotation = dash_direction.angle()
+	if aim.length_squared() > 1.0:
+		dash_aim_direction = aim.normalized()
+	dash_hitbox.position = dash_aim_direction * 42.0
+	dash_hitbox.rotation = dash_aim_direction.angle()
+
+
+func _update_dash_hud() -> void:
+	var hud := get_tree().get_first_node_in_group("game_hud")
+	if hud and hud.has_method("update_dash"):
+		hud.update_dash(dash_cooldown_timer, dash_cooldown)
 
 func _update_stamina(delta: float) -> void:
 	var wants_to_run := Input.is_action_pressed("run")
