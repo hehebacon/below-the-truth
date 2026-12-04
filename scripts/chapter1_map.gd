@@ -27,6 +27,12 @@ func _ready() -> void:
 	_build_world_boundaries()
 	_configure_camera_bounds()
 	_spawn_guiding_light()
+	_load_saved_map_layout()
+	var editor := Node2D.new()
+	editor.name = "MapEditor"
+	editor.set_script(load("res://scripts/map_editor.gd"))
+	editor.set("map_root", self)
+	add_child(editor)
 
 
 func _configure_camera_bounds() -> void:
@@ -34,8 +40,6 @@ func _configure_camera_bounds() -> void:
 	if camera:
 		camera.position_smoothing_enabled = false
 		camera.limit_enabled = false
-		# The player scene's default offset looks above the character.
-		# Chunk framing controls the full camera center, so clear that offset.
 		camera.offset = Vector2.ZERO
 
 
@@ -53,17 +57,24 @@ func _process(delta: float) -> void:
 		if player.global_position.x >= float(CAMERA_CHUNKS[CAMERA_CHUNKS.size() - 1]["right"]):
 			active_chunk = CAMERA_CHUNKS[CAMERA_CHUNKS.size() - 1]
 
-	# Camera is a child of the player, so this offset locks its view to the
-	# current room center while the player moves freely inside that room.
-	var target_offset := Vector2(
-		float(active_chunk["center_x"]) - player.global_position.x,
-		float(active_chunk["center_y"]) - player.global_position.y
+	# Frame the complete chunk: use its full horizontal bounds and the
+	# complete cave play-space height, then fit both dimensions to the viewport.
+	var chunk_width := float(active_chunk["right"]) - float(active_chunk["left"])
+	var chunk_top := -260.0
+	var chunk_bottom := 760.0
+	var chunk_height := chunk_bottom - chunk_top
+	var viewport_size := get_viewport_rect().size
+	var safe_size := viewport_size - Vector2(56.0, 56.0)
+	var fit_zoom := minf(safe_size.x / chunk_width, safe_size.y / chunk_height)
+	fit_zoom = clampf(fit_zoom, 0.12, 1.0)
+	var chunk_center := Vector2(
+		(float(active_chunk["left"]) + float(active_chunk["right"])) * 0.5,
+		(chunk_top + chunk_bottom) * 0.5
 	)
-	var blend := 1.0 - exp(-delta * 5.0)
-	camera.position = camera.position.lerp(target_offset, blend)
-
-	var target_zoom := Vector2.ONE * float(active_chunk["zoom"])
-	camera.zoom = camera.zoom.lerp(target_zoom, 1.0 - exp(-delta * 2.8))
+	# Camera2D is a child of Player: offset its local position so its world
+	# center stays on the chunk center, independent of the player's movement.
+	camera.position = chunk_center - player.global_position
+	camera.zoom = Vector2.ONE * fit_zoom
 	var hud := get_tree().get_first_node_in_group("game_hud")
 	if hud and hud.has_method("update_area"):
 		hud.update_area(str(active_chunk["name"]), int(active_chunk["difficulty"]))
@@ -552,7 +563,8 @@ func _build_death_place() -> void:
 
 func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
 	var ladder := Area2D.new()
-	ladder.name = "CaveLadder"
+	ladder.name = "EditableLadder_%03d" % get_tree().get_nodes_in_group("editable_map_objects").size()
+	ladder.add_to_group("editable_map_objects")
 	ladder.position = world_position
 	ladder.collision_layer = 2
 	ladder.collision_mask = 0
@@ -599,7 +611,8 @@ func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
 
 func _add_platform(world_position: Vector2, platform_size: Vector2, platform_color: Color) -> void:
 	var platform := StaticBody2D.new()
-	platform.name = "CaveRockPlatform"
+	platform.name = "EditablePlatform_%03d" % get_tree().get_nodes_in_group("editable_map_objects").size()
+	platform.add_to_group("editable_map_objects")
 	platform.position = world_position
 	platform.collision_layer = 1
 	platform.collision_mask = 1
@@ -669,3 +682,48 @@ func _add_line(parent: Node2D, node_name: String, points: PackedVector2Array, ti
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	parent.add_child(line)
+
+
+func _load_saved_map_layout() -> void:
+	var path := "res://data/chapter1_layout.json"
+	if not FileAccess.file_exists(path):
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_warning("Could not open saved map layout.")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed is Array:
+		push_warning("Saved map layout is invalid; using the built-in layout.")
+		return
+	var entries: Array = parsed
+	var objects := get_tree().get_nodes_in_group("editable_map_objects")
+	for i in range(objects.size(), entries.size()):
+		var entry: Dictionary = entries[i]
+		if str(entry.get("kind", "platform")) == "platform":
+			var size_data: Array = entry.get("size", [180.0, 20.0])
+			var size := Vector2(float(size_data[0]), float(size_data[1]))
+			_add_platform(Vector2.ZERO, size, Color("#46545b"))
+	objects = get_tree().get_nodes_in_group("editable_map_objects")
+	for i in range(mini(objects.size(), entries.size())):
+		var entry: Dictionary = entries[i]
+		var node := objects[i] as Node2D
+		var position_data: Array = entry.get("position", [node.position.x, node.position.y])
+		var scale_data: Array = entry.get("scale", [1.0, 1.0])
+		node.position = Vector2(float(position_data[0]), float(position_data[1]))
+		node.scale = Vector2(float(scale_data[0]), float(scale_data[1]))
+
+
+func save_map_layout(entries: Array) -> bool:
+	var directory_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data"))
+	if directory_error != OK:
+		push_error("Could not create the map data folder.")
+		return false
+	var file := FileAccess.open("res://data/chapter1_layout.json", FileAccess.WRITE)
+	if file == null:
+		push_error("Could not write res://data/chapter1_layout.json.")
+		return false
+	file.store_string(JSON.stringify(entries, "\t"))
+	file.close()
+	return true
