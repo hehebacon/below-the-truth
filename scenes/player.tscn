@@ -1,8 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(28, 54)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ladder_detector"]
+size = Vector2(28, 54)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interaction_detector"]
 size = Vector2(28, 54)
 
 [node name="Player" type="CharacterBody2D"]
@@ -35,7 +41,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LadderDetector"]
-shape = SubResource("RectangleShape2D_body")
+shape = SubResource("RectangleShape2D_ladder_detector")
 
 [node name="InteractionDetector" type="Area2D" parent="."]
 collision_layer = 0
@@ -43,7 +49,7 @@ collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionDetector"]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_body")
+shape = SubResource("RectangleShape2D_interaction_detector")
 
 [connection signal="area_entered" from="LadderDetector" to="." method="_on_ladder_detector_area_entered"]
 [connection signal="area_exited" from="LadderDetector" to="." method="_on_ladder_detector_area_exited"]
