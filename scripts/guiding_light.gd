@@ -5,7 +5,9 @@ extends Node2D
 
 var player: Node2D
 var shown_hint := -1
-var hint_label: Label
+var speech_panel: PanelContainer
+var speech_label: Label
+var speech_timer := 0.0
 
 const HINTS := [
 	{"x": 220.0, "key": "hint_move"},
@@ -16,29 +18,59 @@ const HINTS := [
 
 func _ready() -> void:
 	player = get_parent().get_node_or_null("Player")
-	hint_label = Label.new()
-	hint_label.name = "Hint"
-	hint_label.visible = false
-	add_child(hint_label)
-	var hud := get_tree().get_first_node_in_group("game_hud")
-	if hud and hud.has_method("show_dialogue"):
-		hud.show_dialogue("GUIDING LIGHT", NexusLocale.text("dialogue_greeting"))
+	_build_speech_bubble()
+	_show_hint("dialogue_greeting")
 	set_process(true)
+
+func _build_speech_bubble() -> void:
+	speech_panel = PanelContainer.new()
+	speech_panel.name = "SpeechBubble"
+	speech_panel.position = Vector2(-150, -122)
+	speech_panel.size = Vector2(300, 72)
+	speech_panel.custom_minimum_size = Vector2(300, 72)
+	speech_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.045, 0.065, 0.94)
+	style.border_color = Color(0.38, 0.78, 0.9, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(9)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	speech_panel.add_theme_stylebox_override("panel", style)
+	speech_label = Label.new()
+	speech_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speech_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	speech_label.add_theme_color_override("font_color", Color("#f3f5f0"))
+	speech_label.add_theme_font_size_override("font_size", 14)
+	speech_panel.add_child(speech_label)
+	add_child(speech_panel)
+	speech_panel.visible = false
+
+func _show_hint(key: String) -> void:
+	speech_label.text = NexusLocale.text(key)
+	speech_panel.visible = true
+	var words := speech_label.text.split(" ", false).size()
+	speech_timer = clampf(float(words) * 0.45, 2.8, 10.0)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var target := player.global_position + Vector2(follow_distance, -float_height)
 	global_position = global_position.lerp(target, minf(delta * 2.8, 1.0))
+	if speech_panel.visible:
+		speech_timer -= delta
+		if speech_timer <= 0.0:
+			speech_panel.visible = false
 	var next_hint := shown_hint
 	for i in range(HINTS.size()):
 		if player.global_position.x >= float(HINTS[i]["x"]):
 			next_hint = i
 	if next_hint != shown_hint:
 		shown_hint = next_hint
-		var hud := get_tree().get_first_node_in_group("game_hud")
-		if hud and hud.has_method("show_dialogue"):
-			hud.show_dialogue("GUIDING LIGHT", NexusLocale.text(str(HINTS[shown_hint]["key"])))
+		_show_hint(str(HINTS[shown_hint]["key"]))
 	queue_redraw()
 
 func _draw() -> void:
