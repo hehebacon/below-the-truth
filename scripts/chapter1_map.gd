@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 
 # Chapter 1 opening: a vast underground cave, a collapsed impact site,
@@ -17,6 +18,14 @@ const CAMERA_CHUNKS: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
+	# In the editor, build a visual preview of the complete chapter so every
+	# camera chunk can be inspected together in the 2D viewport.
+	# The preview is regenerated when the scene is opened and is not serialized
+	# into main.tscn; runtime gameplay continues to build its own world normally.
+	if Engine.is_editor_hint():
+		_build_complete_world()
+		return
+
 	# Keep the map playable even if the scene does not contain a Player node.
 	if get_node_or_null("Player") == null:
 		var player_scene := load("res://scenes/player.tscn") as PackedScene
@@ -25,6 +34,11 @@ func _ready() -> void:
 			player.name = "Player"
 			player.position = Vector2(120, 550)
 			add_child(player)
+	_build_complete_world()
+	_configure_camera_bounds()
+
+
+func _build_complete_world() -> void:
 	_build_cave_backdrop()
 	_build_sunlight()
 	_build_rock_details()
@@ -34,7 +48,6 @@ func _ready() -> void:
 	_build_death_place()
 	_build_world_boundaries()
 	_build_checkpoint_system()
-	_configure_camera_bounds()
 	_spawn_guiding_light()
 
 
@@ -49,6 +62,8 @@ func _configure_camera_bounds() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	var player := get_node_or_null("Player") as CharacterBody2D
 	var camera := get_node_or_null("Player/Camera2D") as Camera2D
 	if player == null or camera == null:
