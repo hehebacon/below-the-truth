@@ -1,6 +1,6 @@
 extends Area2D
 
-@export_multiline var message: String = "Thiết bị đầu cuối không có nguồn điện."
+@export_multiline var message: String = "This terminal has no power."
 
 func interact() -> void:
 	var hud := get_tree().get_first_node_in_group("game_hud")
