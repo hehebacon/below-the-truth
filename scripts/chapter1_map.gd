@@ -5,12 +5,24 @@ extends Node2D
 const TILE_SIZE := 32
 const MAP_OFFSET := Vector2(-512, 0)
 
+# Each room owns a fixed camera frame. Larger rooms use a smaller zoom value
+# so the whole room can be seen without the camera chasing the player.
+const CAMERA_CHUNKS: Array[Dictionary] = [
+	{"left": -520.0, "right": 500.0, "center_x": -10.0, "center_y": 400.0, "zoom": 0.62},
+	{"left": 500.0, "right": 1350.0, "center_x": 925.0, "center_y": 400.0, "zoom": 0.75},
+	{"left": 1350.0, "right": 2250.0, "center_x": 1800.0, "center_y": 390.0, "zoom": 0.71},
+	{"left": 2250.0, "right": 3100.0, "center_x": 2675.0, "center_y": 390.0, "zoom": 0.75},
+	{"left": 3100.0, "right": 3950.0, "center_x": 3525.0, "center_y": 390.0, "zoom": 0.75},
+	{"left": 3950.0, "right": 4700.0, "center_x": 4325.0, "center_y": 390.0, "zoom": 0.82}
+]
+
 func _ready() -> void:
 	_build_cave_backdrop()
 	_build_sunlight()
 	_build_rock_details()
 	_build_painted_cave_floor()
 	_build_object_platforms()
+	_build_deeper_cave_chunks()
 	_build_world_boundaries()
 	_configure_camera_bounds()
 	_spawn_guiding_light()
@@ -19,15 +31,40 @@ func _ready() -> void:
 func _configure_camera_bounds() -> void:
 	var camera := get_node_or_null("Player/Camera2D") as Camera2D
 	if camera:
-		camera.limit_left = -520
-		camera.limit_right = 1720
-		camera.limit_top = -300
-		camera.limit_bottom = 720
+		camera.position_smoothing_enabled = false
+		camera.limit_enabled = false
+
+
+func _process(delta: float) -> void:
+	var player := get_node_or_null("Player") as CharacterBody2D
+	var camera := get_node_or_null("Player/Camera2D") as Camera2D
+	if player == null or camera == null:
+		return
+
+	var active_chunk: Dictionary = CAMERA_CHUNKS[0]
+	for chunk in CAMERA_CHUNKS:
+		if player.global_position.x >= float(chunk["left"]) and player.global_position.x < float(chunk["right"]):
+			active_chunk = chunk
+			break
+		if player.global_position.x >= float(CAMERA_CHUNKS[CAMERA_CHUNKS.size() - 1]["right"]):
+			active_chunk = CAMERA_CHUNKS[CAMERA_CHUNKS.size() - 1]
+
+	# Camera is a child of the player, so this offset locks its view to the
+	# current room center while the player moves freely inside that room.
+	var target_offset := Vector2(
+		float(active_chunk["center_x"]) - player.global_position.x,
+		float(active_chunk["center_y"]) - player.global_position.y
+	)
+	var blend := 1.0 - exp(-delta * 4.0)
+	camera.position = camera.position.lerp(target_offset, blend)
+
+	var target_zoom := Vector2.ONE * float(active_chunk["zoom"])
+	camera.zoom = camera.zoom.lerp(target_zoom, 1.0 - exp(-delta * 2.8))
 
 
 func _build_world_boundaries() -> void:
 	# Invisible side walls keep the player inside the designed cave route.
-	for boundary_x in [-520.0, 1720.0]:
+	for boundary_x in [-520.0, 4700.0]:
 		var wall := StaticBody2D.new()
 		wall.name = "WorldBoundary"
 		wall.position = Vector2(boundary_x, 250)
@@ -314,6 +351,114 @@ func _build_object_platforms() -> void:
 	# Vertical connectors make the room playable in both camera directions.
 	_add_ladder(Vector2(1045, 365), 190)
 	_add_ladder(Vector2(1450, 365), 190)
+
+
+func _build_deeper_cave_chunks() -> void:
+	# Extend the playable cave beyond the first connected chambers.
+	var deep_backdrop := Node2D.new()
+	deep_backdrop.name = "DeeperCaveBackdrop"
+	deep_backdrop.z_index = -8
+	add_child(deep_backdrop)
+
+	_add_polygon(deep_backdrop, "DeepChamberWall", PackedVector2Array([
+		Vector2(1650, -260), Vector2(4800, -260), Vector2(4800, 720),
+		Vector2(1650, 720)
+	]), Color("#0a121b"))
+	_add_polygon(deep_backdrop, "UpperCavernRidge", PackedVector2Array([
+		Vector2(1650, 250), Vector2(1800, 190), Vector2(1980, 225),
+		Vector2(2160, 145), Vector2(2350, 205), Vector2(2520, 130),
+		Vector2(2700, 185), Vector2(2900, 120), Vector2(3100, 190),
+		Vector2(3300, 130), Vector2(3500, 190), Vector2(3700, 115),
+		Vector2(3900, 175), Vector2(4100, 120), Vector2(4350, 185),
+		Vector2(4550, 130), Vector2(4800, 190), Vector2(4800, 720),
+		Vector2(1650, 720)
+	]), Color("#172630"))
+	_add_line(deep_backdrop, "DeepMineralSeam", PackedVector2Array([
+		Vector2(1770, 310), Vector2(1940, 275), Vector2(2110, 300),
+		Vector2(2290, 245), Vector2(2470, 280), Vector2(2650, 225),
+		Vector2(2840, 260), Vector2(3030, 205), Vector2(3220, 250),
+		Vector2(3410, 205), Vector2(3600, 250), Vector2(3790, 195),
+		Vector2(3980, 235), Vector2(4170, 185), Vector2(4380, 230)
+	]), Color("#63737a", 0.25), 3.0)
+
+	# A continuous lower route connects all new rooms.
+	var deep_floor := StaticBody2D.new()
+	deep_floor.name = "DeepCaveFloor"
+	deep_floor.position = Vector2(3200, 610)
+	deep_floor.collision_layer = 1
+	deep_floor.collision_mask = 1
+	var floor_collision := CollisionShape2D.new()
+	var floor_shape := RectangleShape2D.new()
+	floor_shape.size = Vector2(3000, 60)
+	floor_collision.shape = floor_shape
+	deep_floor.add_child(floor_collision)
+	add_child(deep_floor)
+
+	var floor_art := Node2D.new()
+	floor_art.name = "DeepCaveFloorArt"
+	floor_art.z_index = -1
+	add_child(floor_art)
+	_add_polygon(floor_art, "DeepFloorRock", PackedVector2Array([
+		Vector2(1680, 575), Vector2(1900, 563), Vector2(2120, 577),
+		Vector2(2340, 564), Vector2(2560, 576), Vector2(2780, 562),
+		Vector2(3000, 575), Vector2(3220, 563), Vector2(3440, 576),
+		Vector2(3660, 562), Vector2(3880, 575), Vector2(4100, 563),
+		Vector2(4320, 576), Vector2(4540, 562), Vector2(4700, 570),
+		Vector2(4700, 760), Vector2(1680, 760)
+	]), Color("#303b40"))
+	_add_polygon(floor_art, "DeepFloorLip", PackedVector2Array([
+		Vector2(1680, 575), Vector2(1900, 563), Vector2(2120, 577),
+		Vector2(2340, 564), Vector2(2560, 576), Vector2(2780, 562),
+		Vector2(3000, 575), Vector2(3220, 563), Vector2(3440, 576),
+		Vector2(3660, 562), Vector2(3880, 575), Vector2(4100, 563),
+		Vector2(4320, 576), Vector2(4540, 562), Vector2(4700, 570),
+		Vector2(4700, 590), Vector2(1680, 595)
+	]), Color("#68757a", 0.62))
+
+	# New traversal route: alternating ledges, vertical climbs, and wider rooms.
+	_add_platform(Vector2(1870, 445), Vector2(170, 20), Color("#46545b"))
+	_add_platform(Vector2(2070, 355), Vector2(150, 20), Color("#46545b"))
+	_add_platform(Vector2(2290, 285), Vector2(190, 22), Color("#46545b"))
+	_add_platform(Vector2(2470, 430), Vector2(190, 20), Color("#46545b"))
+	_add_platform(Vector2(2700, 345), Vector2(170, 22), Color("#46545b"))
+	_add_platform(Vector2(2920, 255), Vector2(190, 22), Color("#46545b"))
+	_add_platform(Vector2(3150, 445), Vector2(210, 20), Color("#46545b"))
+	_add_platform(Vector2(3400, 350), Vector2(180, 22), Color("#46545b"))
+	_add_platform(Vector2(3630, 270), Vector2(190, 22), Color("#46545b"))
+	_add_platform(Vector2(3850, 430), Vector2(190, 20), Color("#46545b"))
+	_add_platform(Vector2(4080, 345), Vector2(180, 22), Color("#46545b"))
+	_add_platform(Vector2(4330, 260), Vector2(210, 22), Color("#46545b"))
+	_add_ladder(Vector2(2220, 390), 170)
+	_add_ladder(Vector2(2840, 390), 180)
+	_add_ladder(Vector2(3540, 395), 180)
+	_add_ladder(Vector2(4250, 390), 180)
+
+	# Tall mineral formations help distinguish the new chambers visually.
+	for i in range(9):
+		var x := 1780.0 + float(i) * 330.0
+		var base_y := 570.0
+		var height := 70.0 + float((i * 47) % 95)
+		var crystal := Node2D.new()
+		crystal.name = "DeepCrystal_%02d" % i
+		crystal.position = Vector2(x, base_y)
+		crystal.z_index = -2
+		var shard := Polygon2D.new()
+		shard.polygon = PackedVector2Array([
+			Vector2(-18, 0), Vector2(-12, -height * 0.62),
+			Vector2(-4, -height), Vector2(8, -height * 0.72),
+			Vector2(17, 0), Vector2(5, -height * 0.12)
+		])
+		shard.color = Color("#31545a") if i % 2 == 0 else Color("#3c4d61")
+		crystal.add_child(shard)
+		var glint := Line2D.new()
+		glint.points = PackedVector2Array([
+			Vector2(-10, -height * 0.58), Vector2(-4, -height * 0.91),
+			Vector2(2, -height * 0.66)
+		])
+		glint.default_color = Color("#8eb7b5", 0.48)
+		glint.width = 2.0
+		crystal.add_child(glint)
+		add_child(crystal)
 
 
 func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
