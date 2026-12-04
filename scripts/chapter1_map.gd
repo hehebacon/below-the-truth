@@ -697,23 +697,32 @@ func _load_saved_map_layout() -> void:
 	if not parsed is Array:
 		push_warning("Saved map layout is invalid; using the built-in layout.")
 		return
-	var entries: Array = parsed
-	var objects := get_tree().get_nodes_in_group("editable_map_objects")
-	for i in range(objects.size(), entries.size()):
-		var entry: Dictionary = entries[i]
-		if str(entry.get("kind", "platform")) == "platform":
-			var size_data: Array = entry.get("size", [180.0, 20.0])
-			var size := Vector2(float(size_data[0]), float(size_data[1]))
-			_add_platform(Vector2.ZERO, size, Color("#46545b"))
-	objects = get_tree().get_nodes_in_group("editable_map_objects")
-	for i in range(mini(objects.size(), entries.size())):
-		var entry: Dictionary = entries[i]
-		var node := objects[i] as Node2D
-		var position_data: Array = entry.get("position", [node.position.x, node.position.y])
-		var scale_data: Array = entry.get("scale", [1.0, 1.0])
-		node.position = Vector2(float(position_data[0]), float(position_data[1]))
-		node.scale = Vector2(float(scale_data[0]), float(scale_data[1]))
 
+	# Rebuild the editable objects from the saved list so deletions and additions
+	# persist exactly, rather than leaving removed default platforms behind.
+	for item in get_tree().get_nodes_in_group("editable_map_objects"):
+		var old_node := item as Node
+		if old_node != null and old_node.get_parent() != null:
+			old_node.get_parent().remove_child(old_node)
+			old_node.free()
+
+	for raw_entry in parsed:
+		if not raw_entry is Dictionary:
+			continue
+		var entry: Dictionary = raw_entry
+		var position_data: Array = entry.get("position", [0.0, 0.0])
+		var scale_data: Array = entry.get("scale", [1.0, 1.0])
+		var size_data: Array = entry.get("size", [180.0, 20.0])
+		var object_position := Vector2(float(position_data[0]), float(position_data[1]))
+		var object_scale := Vector2(float(scale_data[0]), float(scale_data[1]))
+		var object_size := Vector2(float(size_data[0]), float(size_data[1]))
+		if str(entry.get("kind", "platform")) == "ladder":
+			_add_ladder(object_position, object_size.y)
+		else:
+			_add_platform(object_position, object_size, Color("#46545b"))
+		var objects := get_tree().get_nodes_in_group("editable_map_objects")
+		if not objects.is_empty():
+			(objects[objects.size() - 1] as Node2D).scale = object_scale
 
 func save_map_layout(entries: Array) -> bool:
 	var directory_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data"))
