@@ -305,3 +305,16 @@ func _add_polygon(parent: Node2D, node_name: String, points: PackedVector2Array,
 	polygon.polygon = points
 	polygon.color = tint
 	parent.add_child(polygon)
+
+
+
+func _add_line(parent: Node2D, node_name: String, points: PackedVector2Array, tint: Color, line_width: float) -> void:
+	var line := Line2D.new()
+	line.name = node_name
+	line.points = points
+	line.default_color = tint
+	line.width = line_width
+	line.antialiased = true
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	parent.add_child(line)
