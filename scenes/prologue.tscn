@@ -10,7 +10,7 @@ size = Vector2(400, 48)
 size = Vector2(200, 48)
 
 [sub_resource type="RectangleShape2D" id="right_path_shape"]
-size = Vector2(300, 48)
+size = Vector2(700, 48)
 
 [sub_resource type="RectangleShape2D" id="fall_shape"]
 size = Vector2(500, 100)
@@ -82,7 +82,7 @@ polygon = PackedVector2Array(-100, -24, 100, -24, 100, 0, 60, 7, 20, 2, -25, 8, 
 color = Color("#52604c")
 
 [node name="TrailRight" type="StaticBody2D" parent="."]
-position = Vector2(650, 500)
+position = Vector2(900, 500)
 collision_layer = 1
 collision_mask = 1
 
@@ -90,7 +90,7 @@ collision_mask = 1
 shape = SubResource("right_path_shape")
 
 [node name="Surface" type="Polygon2D" parent="TrailRight"]
-polygon = PackedVector2Array(-150, -24, 150, -24, 150, 0, 105, 8, 50, 2, 0, 9, -55, 2, -105, 8, -150, 0)
+polygon = PackedVector2Array(-350, -24, 350, -24, 350, 0, 280, 8, 190, 2, 90, 9, 0, 2, -100, 8, -220, 1, -350, 0)
 color = Color("#52604c")
 
 [node name="Player" parent="." instance=ExtResource("1")]
@@ -105,14 +105,14 @@ collision_layer = 1
 shape = SubResource("world_wall_shape")
 
 [node name="RightWorldBoundary" type="StaticBody2D" parent="."]
-position = Vector2(820, 400)
+position = Vector2(1370, 400)
 collision_layer = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWorldBoundary"]
 shape = SubResource("world_wall_shape")
 
 [node name="FallTrigger" type="Area2D" parent="."]
-position = Vector2(400, 880)
+position = Vector2(1100, 880)
 collision_layer = 0
 collision_mask = 1
 
@@ -135,13 +135,13 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.82, 1)
 theme_override_font_sizes/font_size = 20
-text = "Something is wrong..."
+text = "Something feels wrong..."
 horizontal_alignment = 1
 vertical_alignment = 1
 modulate = Color(1, 1, 1, 0)
 
 [node name="CollapseTrigger" type="Area2D" parent="."]
-position = Vector2(400, 465)
+position = Vector2(1100, 465)
 collision_layer = 0
 collision_mask = 1
 
