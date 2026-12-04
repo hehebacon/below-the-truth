@@ -4,6 +4,8 @@ extends CanvasLayer
 @onready var message_label: Label = $MessagePanel/MessageLabel
 @onready var stamina_bar: ProgressBar = $StaminaBar
 @onready var stamina_label: Label = $StaminaBar/StaminaLabel
+@onready var dash_label: Label = $DashCooldownLabel
+@onready var area_label: Label = $AreaLabel
 
 var dialogue_panel: PanelContainer
 var dialogue_speaker: Label
@@ -14,6 +16,7 @@ func _ready() -> void:
 	add_to_group("game_hud")
 	message_panel.visible = false
 	update_stamina(200.0, 200.0)
+	update_dash(0.0, 10.0)
 	_build_dialogue_box()
 	_play_chapter_title()
 
@@ -100,6 +103,19 @@ func update_stamina(current: float, maximum: float) -> void:
 	stamina_bar.max_value = maximum
 	stamina_bar.value = current
 	stamina_label.text = NexusLocale.text("stamina") % [roundi(current), roundi(maximum)]
+
+
+func update_dash(remaining: float, cooldown: float) -> void:
+	if remaining <= 0.0:
+		dash_label.text = "DASH  READY"
+		dash_label.add_theme_color_override("font_color", Color("#8ee6b0"))
+	else:
+		dash_label.text = "DASH  %.1fs" % remaining
+		dash_label.add_theme_color_override("font_color", Color("#f0c77c"))
+
+
+func update_area(area_name: String, difficulty: int) -> void:
+	area_label.text = "%s  |  %s" % [area_name, "★" .repeat(difficulty)]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and message_panel.visible:
