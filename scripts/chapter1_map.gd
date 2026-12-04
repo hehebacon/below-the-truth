@@ -39,13 +39,10 @@ func _ready() -> void:
 
 
 func _build_complete_world() -> void:
-	_build_cave_backdrop()
-	_build_sunlight()
-	_build_rock_details()
-	_build_painted_cave_floor()
-	_build_object_platforms()
-	_build_deeper_cave_chunks()
-	_build_death_place()
+	# The procedural cave artwork and traversal platforms are intentionally
+	# disabled. Chapter 1 is now authored in main.tscn with EditableDecorations
+	# (TileMapLayer) and EditablePlatforms, so edits persist in the scene.
+	# Keep the gameplay support systems that do not define the cave layout.
 	_build_world_boundaries()
 	_build_checkpoint_system()
 	_spawn_guiding_light()
