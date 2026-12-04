@@ -133,18 +133,17 @@ func _build_rock_details() -> void:
 
 
 func _build_tilemap() -> void:
-	var image := Image.create(TILE_SIZE * 3, TILE_SIZE, false, Image.FORMAT_RGBA8)
-	_paint_tile(image, 0, Color("#303b40"), Color("#536168"), Color("#1c272d"))
-	_paint_tile(image, 1, Color("#39464b"), Color("#637078"), Color("#202b31"))
-	_paint_tile(image, 2, Color("#51473b"), Color("#a77c49"), Color("#29251f"))
+	var atlas_texture := load("res://assets/cave_tileset.svg") as Texture2D
+	if atlas_texture == null:
+		push_error("Could not load cave pixel-art tileset.")
+		return
 
-	var atlas_texture := ImageTexture.create_from_image(image)
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = atlas_texture
 	atlas.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
-	atlas.create_tile(Vector2i(0, 0))
-	atlas.create_tile(Vector2i(1, 0))
-	atlas.create_tile(Vector2i(2, 0))
+	for y in range(4):
+		for x in range(6):
+			atlas.create_tile(Vector2i(x, y))
 
 	var tile_set := TileSet.new()
 	tile_set.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
@@ -164,51 +163,26 @@ func _build_tilemap() -> void:
 	floor_layer.tile_set = tile_set
 	add_child(floor_layer)
 
-	# Continuous cave floor aligned with the existing floor collision.
+	# Continuous pixel-art cave floor aligned with the existing floor collision.
 	for x in range(69):
-		floor_layer.set_cell(Vector2i(x, 18), 0, Vector2i(1 if x % 4 == 0 else 0, 0))
-		floor_layer.set_cell(Vector2i(x, 19), 0, Vector2i(0, 0))
+		var floor_variant := Vector2i(0, 0)
+		if x % 7 == 2:
+			floor_variant = Vector2i(1, 0)
+		elif x % 11 == 5:
+			floor_variant = Vector2i(2, 0)
+		floor_layer.set_cell(Vector2i(x, 18), 0, floor_variant)
+		floor_layer.set_cell(Vector2i(x, 19), 0, Vector2i(0, 1))
 
-	# Dark cave walls in the distant background.
+	# Darker rock-wall tiles sit behind the playable route.
 	for x in range(0, 15):
 		for y in range(12, 18):
-			wall_layer.set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
+			wall_layer.set_cell(Vector2i(x, y), 0, Vector2i(0, 1))
 	for x in range(26, 36):
 		for y in range(13, 18):
-			wall_layer.set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
+			wall_layer.set_cell(Vector2i(x, y), 0, Vector2i(1, 1))
 	for x in range(45, 58):
 		for y in range(12, 18):
-			wall_layer.set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
-
-
-func _paint_tile(image: Image, tile_x: int, base: Color, accent: Color, shadow: Color) -> void:
-	var start_x := tile_x * TILE_SIZE
-	# Pixel-art base: deliberately use hard-edged clusters, never smooth gradients.
-	for y in range(TILE_SIZE):
-		for x in range(TILE_SIZE):
-			var color := base
-			if y < 4 or y >= TILE_SIZE - 4 or x < 2 or x >= TILE_SIZE - 2:
-				color = shadow
-			elif ((x / 4) + (y / 4) + tile_x) % 5 == 0:
-				color = accent
-			image.set_pixel(start_x + x, y, color)
-
-	# Broken strata and small angular mineral highlights.
-	for x in range(4, TILE_SIZE - 5, 4):
-		image.set_pixel(start_x + x, 6 + ((x / 4) % 3), accent)
-		image.set_pixel(start_x + x + 1, 7 + ((x / 4) % 3), accent)
-		image.set_pixel(start_x + x, TILE_SIZE - 8, shadow)
-	for y in range(10, TILE_SIZE - 8, 6):
-		var px := 5 + ((y * 3 + tile_x * 7) % 20)
-		image.set_pixel(start_x + px, y, accent)
-		image.set_pixel(start_x + px + 1, y, accent)
-		image.set_pixel(start_x + px, y + 1, shadow)
-
-	# A few chunky chips make each tile read as hand-placed pixel art.
-	var chip_x := 8 + (tile_x * 7) % 12
-	image.set_pixel(start_x + chip_x, 13, shadow)
-	image.set_pixel(start_x + chip_x + 1, 13, shadow)
-	image.set_pixel(start_x + chip_x, 14, accent)
+			wall_layer.set_cell(Vector2i(x, y), 0, Vector2i(2, 1))
 
 
 func _build_object_platforms() -> void:
