@@ -96,11 +96,14 @@ func _update_stamina(delta: float) -> void:
 			stamina_was_empty = true
 			stamina_empty_timer = 0.0
 	elif stamina_was_empty:
-		stamina_empty_timer += delta
-		if stamina_empty_timer >= stamina_empty_delay:
-			stamina_was_empty = false
+		if wants_to_run:
 			stamina_empty_timer = 0.0
-			stamina_regen_timer = 0.0
+		else:
+			stamina_empty_timer += delta
+			if stamina_empty_timer >= stamina_empty_delay:
+				stamina_was_empty = false
+				stamina_empty_timer = 0.0
+				stamina_regen_timer = 0.0
 	else:
 		stamina_regen_timer += delta
 		if stamina_regen_timer >= stamina_regen_interval:
