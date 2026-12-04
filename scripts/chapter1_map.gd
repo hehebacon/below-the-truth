@@ -11,18 +11,15 @@ func _ready() -> void:
 	_build_rock_details()
 	_build_painted_cave_floor()
 	_build_object_platforms()
-	_show_start_tutorial()
+	_spawn_guiding_light()
 
 
-func _show_start_tutorial() -> void:
-	var tutorial := AcceptDialog.new()
-	tutorial.name = "Chapter1Tutorial"
-	tutorial.title = "PROJECT: NEXUS  |  HƯỚNG DẪN"
-	tutorial.dialog_text = "Bạn tỉnh dậy giữa một hang động xa lạ...\nHãy tìm hiểu chuyện gì đã xảy ra.\n\nDI CHUYỂN\nA / D  —  Đi trái / phải\nShift  —  Chạy\nS  —  Cúi người\n\nNHẢY & KHÁM PHÁ\nSpace  —  Nhảy (có thể nhảy 2 lần)\nW / S  —  Leo thang khi đứng gần thang\nE  —  Tương tác với vật thể\n\nMỤC TIÊU ĐẦU TIÊN\nKhám phá hang động và tìm thiết bị đầu cuối phát sáng."
-	tutorial.ok_button_text = "Bắt đầu khám phá"
-	tutorial.min_size = Vector2i(460, 390)
-	add_child(tutorial)
-	tutorial.popup_centered()
+func _spawn_guiding_light() -> void:
+	var light := Node2D.new()
+	light.name = "GuidingLight"
+	light.set_script(load("res://scripts/guiding_light.gd"))
+	light.position = Vector2(120, 500)
+	add_child(light)
 
 
 func _build_cave_backdrop() -> void:
