@@ -1,10 +1,10 @@
 extends CharacterBody2D
 class_name NexusPlayer
 
-@export var move_speed: float = 110.0
-@export var run_speed: float = 260.0
+@export var move_speed: float = 130.0
+@export var run_speed: float = 290.0
 @export var crouch_speed: float = 37.5
-@export var jump_velocity: float = -430.0
+@export var jump_velocity: float = -480.0
 @export var climb_speed: float = 85.0
 @export_range(1, 5) var max_jumps: int = 2
 
@@ -13,6 +13,10 @@ class_name NexusPlayer
 @export var stamina_regen_amount: float = 5.0
 @export var stamina_regen_interval: float = 0.2
 @export var stamina_empty_delay: float = 3.0
+
+@export var dash_speed: float = 650.0
+@export var dash_duration: float = 0.18
+@export var dash_cooldown: float = 10.0
 
 const STANDING_SIZE := Vector2(28.0, 54.0)
 const CROUCH_SIZE := Vector2(28.0, 32.0)
@@ -29,9 +33,15 @@ var stamina_empty_timer: float = 0.0
 var stamina_regen_timer: float = 0.0
 var stamina_was_empty := false
 
+var dash_direction := Vector2.RIGHT
+var dash_timer: float = 0.0
+var dash_cooldown_timer: float = 0.0
+var dash_mouse_was_pressed := false
+
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
 @onready var prompt: Label = $Prompt
+@onready var dash_hitbox: Area2D = $DashHitbox
 
 func _ready() -> void:
 	stamina = max_stamina
@@ -52,6 +62,19 @@ func _physics_process(delta: float) -> void:
 	is_crouching = Input.is_action_pressed("crouch") and is_on_floor() and not is_climbing
 	_update_stance()
 	_update_stamina(delta)
+	_update_dash_timers(delta)
+	_update_dash_hitbox()
+
+	var dash_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	if dash_pressed and not dash_mouse_was_pressed and dash_cooldown_timer <= 0.0 and not is_climbing and not is_crouching:
+		_start_dash()
+	dash_mouse_was_pressed = dash_pressed
+
+	if dash_timer > 0.0:
+		velocity = dash_direction * dash_speed
+		move_and_slide()
+		_update_prompt()
+		return
 
 	if is_climbing and ladder:
 		velocity.x = direction * move_speed * 0.65
@@ -83,6 +106,34 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("interact"):
 		_interact()
+
+func _start_dash() -> void:
+	var aim := get_global_mouse_position() - global_position
+	if aim.length_squared() < 1.0:
+		aim = Vector2.RIGHT * body_visual.scale.x
+	dash_direction = aim.normalized()
+	dash_timer = dash_duration
+	dash_cooldown_timer = dash_cooldown
+	is_climbing = false
+	velocity = dash_direction * dash_speed
+	if absf(dash_direction.x) > 0.01:
+		body_visual.scale.x = sign(dash_direction.x)
+	dash_hitbox.monitoring = true
+	_update_dash_hitbox()
+
+func _update_dash_timers(delta: float) -> void:
+	dash_cooldown_timer = maxf(0.0, dash_cooldown_timer - delta)
+	if dash_timer > 0.0:
+		dash_timer = maxf(0.0, dash_timer - delta)
+		if dash_timer <= 0.0:
+			dash_hitbox.monitoring = false
+
+func _update_dash_hitbox() -> void:
+	var aim := get_global_mouse_position() - global_position
+	if aim.length_squared() > 1.0 and dash_timer <= 0.0:
+		dash_direction = aim.normalized()
+	dash_hitbox.position = dash_direction * 42.0
+	dash_hitbox.rotation = dash_direction.angle()
 
 func _update_stamina(delta: float) -> void:
 	var wants_to_run := Input.is_action_pressed("run")
