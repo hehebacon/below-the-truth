@@ -43,12 +43,16 @@ var dash_aim_direction := Vector2.RIGHT
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
 
+var checkpoint_position: Vector2 = Vector2.ZERO
+
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
 @onready var prompt: Label = $Prompt
 @onready var dash_hitbox: Area2D = $DashHitbox
 
 func _ready() -> void:
+	add_to_group("player")
+	checkpoint_position = global_position
 	var camera := get_node_or_null("Camera2D") as Camera2D
 	if camera:
 		camera.offset = camera_offset
@@ -115,6 +119,27 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("interact"):
 		_interact()
+
+
+func activate_checkpoint(spawn_position: Vector2, checkpoint: Node) -> void:
+	checkpoint_position = spawn_position
+	for item in get_tree().get_nodes_in_group("checkpoints"):
+		if item.has_method("set_active"):
+			item.set_active(item == checkpoint)
+	var hud := get_tree().get_first_node_in_group("game_hud")
+	if hud and hud.has_method("show_message"):
+		hud.show_message("CHECKPOINT ACTIVATED")
+
+
+func respawn_at_checkpoint() -> void:
+	global_position = checkpoint_position
+	velocity = Vector2.ZERO
+	dash_timer = 0.0
+	dash_hitbox.monitoring = false
+	is_climbing = false
+	is_crouching = false
+	jumps_used = 0
+
 
 func _start_dash() -> void:
 	var aim := get_global_mouse_position() - global_position
