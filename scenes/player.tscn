@@ -36,7 +36,7 @@ offset_left = -65.0
 offset_top = -58.0
 offset_right = 90.0
 offset_bottom = -32.0
-text = "E  TƯƠNG TÁC"
+text = "E  INTERACT"
 visible = false
 
 [node name="LadderDetector" type="Area2D" parent="."]
