@@ -32,25 +32,30 @@ func _build_speech_bubble() -> void:
 	speech_panel = PanelContainer.new()
 	speech_panel.name = "SpeechBubble"
 	speech_panel.position = Vector2.ZERO
-	speech_panel.size = Vector2(300, 72)
-	speech_panel.custom_minimum_size = Vector2(300, 72)
+	speech_panel.size = Vector2(440, 112)
+	speech_panel.custom_minimum_size = Vector2(440, 112)
 	speech_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.025, 0.045, 0.065, 0.94)
 	style.border_color = Color(0.38, 0.78, 0.9, 0.95)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(9)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
 	speech_panel.add_theme_stylebox_override("panel", style)
 	speech_label = Label.new()
 	speech_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	speech_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	speech_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	speech_label.add_theme_color_override("font_color", Color("#f3f5f0"))
-	speech_label.add_theme_font_size_override("font_size", 14)
+	speech_label.add_theme_color_override("font_color", Color("#ffffff"))
+	speech_label.add_theme_color_override("font_outline_color", Color("#071018"))
+	speech_label.add_theme_constant_override("outline_size", 4)
+	speech_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	speech_label.add_theme_constant_override("shadow_offset_x", 2)
+	speech_label.add_theme_constant_override("shadow_offset_y", 2)
+	speech_label.add_theme_font_size_override("font_size", 20)
 	speech_panel.add_child(speech_label)
 	speech_layer.add_child(speech_panel)
 	speech_panel.visible = false
@@ -70,7 +75,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_2d()
 	if camera and speech_panel:
 		var screen_position: Vector2 = get_viewport().get_canvas_transform() * global_position
-		speech_panel.position = screen_position + Vector2(-150.0, -122.0)
+		speech_panel.position = screen_position + Vector2(-220.0, -168.0)
 	if speech_panel.visible:
 		speech_timer -= delta
 		if speech_timer <= 0.0:
