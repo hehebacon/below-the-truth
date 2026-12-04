@@ -32,7 +32,9 @@ func _ready() -> void:
 func _configure_camera_bounds() -> void:
 	var camera := get_node_or_null("Player/Camera2D") as Camera2D
 	if camera:
-		camera.position_smoothing_enabled = false
+		# Smoothly pan between room frames instead of snapping when crossing a chunk.
+		camera.position_smoothing_enabled = true
+		camera.position_smoothing_speed = 3.0
 		camera.limit_enabled = false
 		camera.offset = Vector2.ZERO
 
@@ -43,13 +45,15 @@ func _process(delta: float) -> void:
 	if player == null or camera == null:
 		return
 
-	var active_chunk: Dictionary = CAMERA_CHUNKS[0]
-	for chunk in CAMERA_CHUNKS:
+	var active_chunk_index := 0
+	for i in range(CAMERA_CHUNKS.size()):
+		var chunk: Dictionary = CAMERA_CHUNKS[i]
 		if player.global_position.x >= float(chunk["left"]) and player.global_position.x < float(chunk["right"]):
-			active_chunk = chunk
+			active_chunk_index = i
 			break
 		if player.global_position.x >= float(CAMERA_CHUNKS[CAMERA_CHUNKS.size() - 1]["right"]):
-			active_chunk = CAMERA_CHUNKS[CAMERA_CHUNKS.size() - 1]
+			active_chunk_index = CAMERA_CHUNKS.size() - 1
+	var active_chunk: Dictionary = CAMERA_CHUNKS[active_chunk_index]
 
 	# Frame the complete chunk: use its full horizontal bounds and the
 	# complete cave play-space height, then fit both dimensions to the viewport.
@@ -68,7 +72,9 @@ func _process(delta: float) -> void:
 	# Camera2D is a child of Player: offset its local position so its world
 	# center stays on the chunk center, independent of the player's movement.
 	camera.position = chunk_center - player.global_position
-	camera.zoom = Vector2.ONE * fit_zoom
+	# Camera2D smooths the pan; interpolate zoom separately for a soft room transition.
+	var zoom_target := Vector2.ONE * fit_zoom
+	camera.zoom = camera.zoom.lerp(zoom_target, 1.0 - exp(-delta * 2.8))
 	var hud := get_tree().get_first_node_in_group("game_hud")
 	if hud and hud.has_method("update_area"):
 		hud.update_area(str(active_chunk["name"]), int(active_chunk["difficulty"]))
@@ -557,7 +563,7 @@ func _build_death_place() -> void:
 
 func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
 	var ladder := Area2D.new()
-	ladder.name = "EditableLadder_%03d" % get_tree().get_nodes_in_group("editable_map_objects").size()
+	ladder.name = "Ladder_%03d" % get_child_count()
 	ladder.position = world_position
 	ladder.collision_layer = 2
 	ladder.collision_mask = 0
@@ -604,7 +610,7 @@ func _add_ladder(world_position: Vector2, ladder_height: float) -> void:
 
 func _add_platform(world_position: Vector2, platform_size: Vector2, platform_color: Color) -> void:
 	var platform := StaticBody2D.new()
-	platform.name = "EditablePlatform_%03d" % get_tree().get_nodes_in_group("editable_map_objects").size()
+	platform.name = "Platform_%03d" % get_child_count()
 	platform.position = world_position
 	platform.collision_layer = 1
 	platform.collision_mask = 1
