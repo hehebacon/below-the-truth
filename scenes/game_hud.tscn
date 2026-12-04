@@ -30,14 +30,14 @@ offset_top = 22.0
 offset_right = 520.0
 offset_bottom = 58.0
 theme_override_font_sizes/font_size = 22
-text = "PROJECT: NEXUS  |  CHAPTER 01"
+text = "PROJECT: NEXUS"
 
 [node name="Objective" type="Label" parent="."]
 offset_left = 30.0
 offset_top = 64.0
 offset_right = 600.0
 offset_bottom = 92.0
-text = "MỤC TIÊU: Tìm lối ra khỏi khu vực đổ nát"
+text = "OBJECTIVE: Find a way out of the ruins"
 
 [node name="StaminaBar" type="ProgressBar" parent="."]
 offset_left = 28.0
@@ -69,7 +69,7 @@ offset_left = 28.0
 offset_top = 660.0
 offset_right = 900.0
 offset_bottom = 695.0
-text = "A/D: Di chuyển    SHIFT: Chạy    SPACE: Nhảy    W/S: Leo    E: Tương tác"
+text = "A/D: Move    SHIFT: Sprint    SPACE: Jump    W/S: Climb    E: Interact"
 
 [node name="MessagePanel" type="PanelContainer" parent="."]
 offset_left = 340.0
