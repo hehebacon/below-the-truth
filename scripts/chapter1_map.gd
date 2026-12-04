@@ -25,6 +25,7 @@ func _ready() -> void:
 	_build_deeper_cave_chunks()
 	_build_death_place()
 	_build_world_boundaries()
+	_build_checkpoint_system()
 	_configure_camera_bounds()
 	_spawn_guiding_light()
 
@@ -99,6 +100,78 @@ func _build_world_boundaries() -> void:
 		collision.shape = shape
 		wall.add_child(collision)
 		add_child(wall)
+
+
+
+func _build_checkpoint_system() -> void:
+	# Checkpoints are reusable interactables. Press E while standing nearby.
+	_add_checkpoint(Vector2(150, 535), "Checkpoint_Entrance")
+	_add_checkpoint(Vector2(3180, 535), "Checkpoint_DeathPlace")
+
+	# Catch falls from pits and platforms without interfering with normal play.
+	var death_block := Area2D.new()
+	death_block.name = "DeathBlock_LowerBoundary"
+	death_block.position = Vector2(2100, 900)
+	death_block.collision_layer = 0
+	death_block.collision_mask = 1
+	death_block.set_script(load("res://scripts/death_block.gd"))
+	var death_collision := CollisionShape2D.new()
+	var death_shape := RectangleShape2D.new()
+	death_shape.size = Vector2(6000, 100)
+	death_collision.shape = death_shape
+	death_block.add_child(death_collision)
+	add_child(death_block)
+
+
+func _add_checkpoint(world_position: Vector2, checkpoint_name: String) -> void:
+	var checkpoint := Area2D.new()
+	checkpoint.name = checkpoint_name
+	checkpoint.position = world_position
+	checkpoint.collision_layer = 4
+	checkpoint.collision_mask = 0
+	checkpoint.set_script(load("res://scripts/checkpoint.gd"))
+
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(66, 96)
+	collision.shape = shape
+	checkpoint.add_child(collision)
+
+	var base := Polygon2D.new()
+	base.name = "Base"
+	base.polygon = PackedVector2Array([
+		Vector2(-28, 43), Vector2(-22, 34), Vector2(22, 34),
+		Vector2(28, 43), Vector2(22, 49), Vector2(-22, 49)
+	])
+	base.color = Color("#39464c")
+	checkpoint.add_child(base)
+
+	var pillar := Polygon2D.new()
+	pillar.name = "Pillar"
+	pillar.polygon = PackedVector2Array([
+		Vector2(-8, 35), Vector2(-7, -23), Vector2(7, -23), Vector2(8, 35)
+	])
+	pillar.color = Color("#71868a")
+	checkpoint.add_child(pillar)
+
+	var indicator := Polygon2D.new()
+	indicator.name = "Indicator"
+	indicator.polygon = PackedVector2Array([
+		Vector2(0, -48), Vector2(13, -31), Vector2(0, -15), Vector2(-13, -31)
+	])
+	indicator.color = Color("#78949a")
+	checkpoint.add_child(indicator)
+
+	var glow := Polygon2D.new()
+	glow.name = "Glow"
+	glow.polygon = PackedVector2Array([
+		Vector2(0, -58), Vector2(22, -31), Vector2(0, -4), Vector2(-22, -31)
+	])
+	glow.color = Color(0.25, 0.85, 0.95, 0.12)
+	glow.z_index = -1
+	checkpoint.add_child(glow)
+
+	add_child(checkpoint)
 
 
 func _spawn_guiding_light() -> void:
