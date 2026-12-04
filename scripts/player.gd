@@ -19,8 +19,8 @@ class_name NexusPlayer
 @export var stamina_regen_interval: float = 0.2
 @export var stamina_empty_delay: float = 3.0
 
-@export var dash_speed: float = 650.0
-@export var dash_duration: float = 0.18
+@export var dash_speed: float = 760.0
+@export var dash_duration: float = 0.22
 @export var dash_cooldown: float = 10.0
 
 const STANDING_SIZE := Vector2(28.0, 54.0)
