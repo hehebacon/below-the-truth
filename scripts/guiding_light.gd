@@ -8,10 +8,10 @@ var shown_hint := -1
 var hint_label: Label
 
 const HINTS := [
-	{"x": 120.0, "text": "A / D  —  Di chuyển thử xem..."},
-	{"x": 330.0, "text": "SPACE  —  Nhảy qua mỏm đá phía trước."},
-	{"x": 640.0, "text": "Thử nhấn SPACE lần nữa khi đang ở trên không!"},
-	{"x": 755.0, "text": "Có thứ gì đó phát sáng ở phía trước...  E để tương tác."}
+	{"x": 120.0, "text": "A / D  —  Move"},
+	{"x": 330.0, "text": "SPACE  —  Jump across the ledge"},
+	{"x": 640.0, "text": "Press SPACE again in mid-air to double jump"},
+	{"x": 755.0, "text": "Something is glowing ahead... Press E to interact"}
 ]
 
 func _ready() -> void:
