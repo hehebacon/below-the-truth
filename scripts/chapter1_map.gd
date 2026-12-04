@@ -17,6 +17,14 @@ const CAMERA_CHUNKS: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
+	# Keep the map playable even if the scene does not contain a Player node.
+	if get_node_or_null("Player") == null:
+		var player_scene := load("res://scenes/player.tscn") as PackedScene
+		if player_scene:
+			var player := player_scene.instantiate()
+			player.name = "Player"
+			player.position = Vector2(120, 550)
+			add_child(player)
 	_build_cave_backdrop()
 	_build_sunlight()
 	_build_rock_details()
