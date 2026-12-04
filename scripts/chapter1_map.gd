@@ -725,10 +725,12 @@ func _load_saved_map_layout() -> void:
 			(objects[objects.size() - 1] as Node2D).scale = object_scale
 
 func save_map_layout(entries: Array) -> bool:
-	var directory_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data"))
-	if directory_error != OK:
-		push_error("Could not create the map data folder.")
-		return false
+	var data_directory := ProjectSettings.globalize_path("res://data")
+	if not DirAccess.dir_exists_absolute(data_directory):
+		var directory_error := DirAccess.make_dir_recursive_absolute(data_directory)
+		if directory_error != OK:
+			push_error("Could not create the map data folder.")
+			return false
 	var file := FileAccess.open("res://data/chapter1_layout.json", FileAccess.WRITE)
 	if file == null:
 		push_error("Could not write res://data/chapter1_layout.json.")
